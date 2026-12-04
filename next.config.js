@@ -10,7 +10,7 @@ const nextConfig = {
     // Se você precisar do Turbopack no futuro, pode remover esta linha.
   },
   images: {
-    domains: ['cdn.tecconcursos.com.br'],
+    domains: ['cdn.tecconcursos.com.br', 'files.manuscdn.com'],
   },
   transpilePackages: ['uuid'],
   eslint: {

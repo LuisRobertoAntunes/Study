@@ -14,7 +14,6 @@ import PlanningSection from '../../components/PlanningSection';
 import DailyStudySection from '../../components/DailyStudySection';
 import { FaCheck, FaTimes, FaChevronLeft, FaChevronRight, FaClock, FaCalendarDay, FaBullseye, FaFileAlt } from 'react-icons/fa';
 import RemindersSection from '../../components/RemindersSection';
-import LastActivitiesSection from '../../components/LastActivitiesSection';
 import { formatDateOnlyBR } from '../../lib/dateUtils';
 
 
@@ -451,7 +450,6 @@ export default function DashboardPage() {
         <div className="flex flex-col gap-2 md:col-span-3">
           <RevisionsSection />
           <PlanningSection />
-          <LastActivitiesSection />
         </div>
         <div className="flex flex-col gap-6 md:col-span-0">  
           <RemindersSection />  
