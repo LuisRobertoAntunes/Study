@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { SidebarProvider } from "../context/SidebarContext";
 import { DataProvider } from "../context/DataContext";
+import { CloudSyncProvider } from "../context/CloudSyncContext";
 import { ThemeProvider } from "../context/ThemeContext";
 import { NotificationProvider } from "../context/NotificationContext";
 import Sidebar from "../components/Sidebar";
@@ -34,10 +35,12 @@ export default function RootLayout({
             <NotificationProvider>
               <ThemeProvider>
                 <DataProvider>
-                  <Sidebar />
-                  <MainContentWrapper>
-                    <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
-                  </MainContentWrapper>
+                  <CloudSyncProvider>
+                    <Sidebar />
+                    <MainContentWrapper>
+                      <ClientLayoutWrapper>{children}</ClientLayoutWrapper>
+                    </MainContentWrapper>
+                  </CloudSyncProvider>
                 </DataProvider>
               </ThemeProvider>
             </NotificationProvider>

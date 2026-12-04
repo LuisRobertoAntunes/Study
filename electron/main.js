@@ -1,14 +1,85 @@
-const { app, BrowserWindow, ipcMain, Menu, dialog } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, dialog, shell } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const path = require("path");
 const fs = require("fs");
 const fsp = fs.promises;
+const crypto = require("crypto");
 const http = require("http");
 const next = require("next");
 
 
 let server;
 let mainWindow;
+const AUTH_SCHEME = 'com.study.app';
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+let pendingSupabaseAuthUrl = null;
+let authRendererReady = false;
+if (!hasSingleInstanceLock) app.quit();
+
+function isSupabaseAuthCallback(rawUrl) {
+  try {
+    const url = new URL(rawUrl);
+    return url.protocol === `${AUTH_SCHEME}:` && url.hostname === 'auth' && url.pathname === '/callback';
+  } catch {
+    return false;
+  }
+}
+
+function forwardSupabaseAuthUrl(rawUrl) {
+  if (typeof rawUrl !== 'string' || !isSupabaseAuthCallback(rawUrl)) return;
+  if (!mainWindow || mainWindow.isDestroyed() || mainWindow.webContents.isLoading() || !authRendererReady) {
+    pendingSupabaseAuthUrl = rawUrl;
+    return;
+  }
+  mainWindow.webContents.send('supabase-auth-url', rawUrl);
+}
+
+ipcMain.on('supabase-auth-ready', (event) => {
+  if (!mainWindow || event.sender !== mainWindow.webContents) return;
+  authRendererReady = true;
+  if (pendingSupabaseAuthUrl && !event.sender.isDestroyed()) {
+    event.sender.send('supabase-auth-url', pendingSupabaseAuthUrl);
+    pendingSupabaseAuthUrl = null;
+  }
+});
+
+app.on('open-url', (event, url) => {
+  event.preventDefault();
+  forwardSupabaseAuthUrl(url);
+});
+
+app.on('second-instance', (_event, argv) => {
+  const authUrl = argv.find(argument => typeof argument === 'string' && isSupabaseAuthCallback(argument));
+  if (authUrl) forwardSupabaseAuthUrl(authUrl);
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  }
+});
+
+async function ensureNextAuthSecret() {
+  if (process.env.NEXTAUTH_SECRET && process.env.NEXTAUTH_SECRET !== 'development_secret') return;
+  const secretPath = path.join(app.getPath('userData'), 'nextauth-secret');
+  try {
+    const existing = (await fsp.readFile(secretPath, 'utf-8')).trim();
+    if (existing.length >= 48) {
+      process.env.NEXTAUTH_SECRET = existing;
+      return;
+    }
+  } catch {}
+
+  const secret = crypto.randomBytes(48).toString('base64url');
+  await fsp.writeFile(secretPath, secret, { encoding: 'utf-8', mode: 0o600 });
+  process.env.NEXTAUTH_SECRET = secret;
+}
+
+function registerStudyProtocol() {
+  if (isDev) {
+    app.setAsDefaultProtocolClient(AUTH_SCHEME, process.execPath, [path.resolve(process.argv[1] || __filename)]);
+  } else {
+    app.setAsDefaultProtocolClient(AUTH_SCHEME);
+  }
+}
 
 // A URL que o Electron vai carregar. Em dev, será http://localhost:3000.
 // Em produção, será o arquivo do build.
@@ -149,6 +220,7 @@ function createWindow() {
 
   mainWindow.on("closed", () => {
     mainWindow = null;
+    authRendererReady = false;
   });
 }
 
@@ -166,6 +238,17 @@ ipcMain.handle('get-default-backup-path', async () => {
     await fsp.mkdir(defaultPath, { recursive: true });
   }
   return defaultPath;
+});
+
+ipcMain.handle('open-supabase-auth-url', async (_event, rawUrl) => {
+  try {
+    const authUrl = new URL(String(rawUrl));
+    if (authUrl.protocol !== 'https:' || authUrl.pathname !== '/auth/v1/authorize' || !authUrl.hostname.endsWith('.supabase.co')) return false;
+    await shell.openExternal(authUrl.toString());
+    return true;
+  } catch {
+    return false;
+  }
 });
 
 ipcMain.handle('save-backup', async (event, { data, folderPath, fileName }) => {
@@ -310,12 +393,15 @@ function setupAutoUpdater() {
 }
 
 app.whenReady().then(async () => {
+  if (!hasSingleInstanceLock) return;
+  registerStudyProtocol();
+  for (const argument of process.argv) {
+    if (typeof argument === 'string' && isSupabaseAuthCallback(argument)) forwardSupabaseAuthUrl(argument);
+  }
   const dataDir = path.join(app.getPath("userData"), "data");
   process.env.DATA_DIR = dataDir;
   process.env.NEXTAUTH_URL = "http://localhost:3000";
-  if (!process.env.NEXTAUTH_SECRET) {
-    process.env.NEXTAUTH_SECRET = "development_secret";
-  }
+  await ensureNextAuthSecret();
 
   await ensureDataDir(dataDir);
 

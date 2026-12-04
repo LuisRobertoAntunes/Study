@@ -16,6 +16,8 @@ export interface IElectronAPI {
   onUpdateDownloaded?: (callback: (version: string) => void) => void;
   onUpdateError?: (callback: (message: string) => void) => void;
   quitAndInstall?: () => void;
+  openSupabaseAuthUrl?: (url: string) => Promise<boolean>;
+  onSupabaseAuthUrl?: (callback: (url: string) => void) => () => void;
 }
 
 declare global {

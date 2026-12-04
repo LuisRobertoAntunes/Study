@@ -1997,17 +1997,34 @@ const clientData = {
   ]);
 
   const importAllData = useCallback(async (data: any) => {
-    if (!data.clientData || !data.plans) {
+    if (!data || !Array.isArray(data.plans)) {
       throw new Error('Arquivo de backup inválido ou incompatível.');
     }
 
+    const importedClientData = data.clientData && typeof data.clientData === 'object' && !Array.isArray(data.clientData)
+      ? data.clientData
+      : {};
+    const clientData = {
+      selectedDataFile,
+      studyCycle,
+      sessionProgressMap,
+      completedCycles,
+      currentProgressMinutes,
+      studyHours,
+      weeklyQuestionsGoal,
+      studyDays,
+      reminderNotes,
+      ...importedClientData,
+      version: 3,
+    };
+    const normalizedBackup = { ...data, clientData };
+
     // A ação do servidor agora lida com a restauração de todos os arquivos, incluindo os ciclos
-    const result = await restoreFullBackupAction(data);
+    const result = await restoreFullBackupAction(normalizedBackup);
 
     if (result.success) {
       // Após a restauração bem-sucedida, atualizamos o estado do cliente a partir do backup
-      const { clientData } = data;
-      localStorage.setItem('selectedDataFile', clientData.selectedDataFile || '');
+      localStorage.setItem('selectedDataFile', clientData.selectedDataFile || selectedDataFile || '');
       // As outras restaurações de estado (setStudyCycle, etc.) são tratadas pelo reload
       // que acionará os useEffects para carregar os dados dos arquivos restaurados.
 
@@ -2021,7 +2038,7 @@ const clientData = {
     } else {
       throw new Error(result.error || 'Falha ao restaurar o backup no servidor.');
     }
-  }, [showNotification]);
+  }, [showNotification, selectedDataFile, studyCycle, sessionProgressMap, completedCycles, currentProgressMinutes, studyHours, weeklyQuestionsGoal, studyDays, reminderNotes]);
 
   const refreshPlans = useCallback(async () => {
     if (authStatus !== 'authenticated') return;

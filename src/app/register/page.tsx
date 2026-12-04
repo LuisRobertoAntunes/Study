@@ -3,104 +3,86 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { FaGoogle } from 'react-icons/fa';
+import { useSupabaseAuth } from '@/context/SupabaseAuthContext';
 
 export default function RegisterPage() {
-  const [username, setUsername] = useState('');
+  const router = useRouter();
+  const { configured, authError, clearAuthError, registerWithPassword, startGoogleSignIn } = useSupabaseAuth();
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState<string | null>(null);
-  const router = useRouter();
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [busy, setBusy] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
-    setSuccess(null);
-
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError('');
+    setSuccess('');
+    clearAuthError();
     if (password !== confirmPassword) {
       setError('As senhas não coincidem.');
       return;
     }
-
+    setBusy(true);
     try {
-      const response = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ username, password }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setSuccess('Registro bem-sucedido! Você pode fazer login agora.');
-        // Optionally redirect to login page after a short delay
-        setTimeout(() => {
-          router.push('/login');
-        }, 2000);
+      const signedIn = await registerWithPassword(email, password);
+      if (signedIn) {
+        router.replace('/dashboard');
       } else {
-        setError(data.message || 'Erro ao registrar. Tente novamente.');
+        setSuccess('Conta criada. Confira seu email para confirmar o cadastro e depois faça login.');
+        setBusy(false);
       }
-    } catch (err) {
-      console.error('Registration failed:', err);
-      setError('Erro de rede ou servidor. Tente novamente mais tarde.');
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível criar a conta.');
+      setBusy(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    setError('');
+    setBusy(true);
+    try {
+      await startGoogleSignIn();
+      if (typeof window !== 'undefined' && !window.electronAPI?.openSupabaseAuthUrl) setBusy(false);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível iniciar o login Google.');
+      setBusy(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-      <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-md w-full max-w-md">
-        <h2 className="text-2xl font-bold text-center text-gray-800 dark:text-gray-100 mb-6">Registrar</h2>
-        {error && <p className="text-red-500 text-center mb-4">{error}</p>}
-        {success && <p className="text-green-500 text-center mb-4">{success}</p>}
-        <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label htmlFor="username" className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Nome de Usuário:</label>
-            <input
-              type="text"
-              id="username"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              required
-            />
+    <main className="flex min-h-[calc(100vh-2rem)] items-center justify-center bg-gray-100 px-4 py-8 dark:bg-gray-900">
+      <section className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-7 shadow-lg dark:border-gray-700 dark:bg-gray-800 sm:p-8">
+        <div className="mb-7 text-center">
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">Criar conta no Study</h1>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">Use a mesma conta para sincronizar seus dados entre dispositivos.</p>
+        </div>
+        {(error || authError) && <p role="alert" className="mb-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700 dark:border-red-900 dark:bg-red-950/40 dark:text-red-300">{error || authError}</p>}
+        {success && <p role="status" className="mb-4 rounded-lg border border-green-200 bg-green-50 px-3 py-2 text-sm text-green-800 dark:border-green-900 dark:bg-green-950/30 dark:text-green-300">{success}</p>}
+        {!configured && <p className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800 dark:bg-amber-900/20 dark:text-amber-200">Cadastro Supabase indisponível neste build. Configure as variáveis públicas do Supabase.</p>}
+        <button type="button" onClick={handleGoogle} disabled={!configured || busy} className="flex w-full items-center justify-center gap-3 rounded-xl border border-gray-300 bg-white px-4 py-3 font-semibold text-gray-800 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">
+          <FaGoogle className="text-[#4285F4]" />Continuar com Google
+        </button>
+        <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wide text-gray-400"><span className="h-px flex-1 bg-gray-200 dark:bg-gray-600" />ou com email<span className="h-px flex-1 bg-gray-200 dark:bg-gray-600" /></div>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label htmlFor="register-email" className="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-gray-200">Email</label>
+            <input id="register-email" type="email" autoComplete="email" required value={email} onChange={event => setEmail(event.target.value)} disabled={!configured || busy} className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-gray-900 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
           </div>
-          <div className="mb-4">
-            <label htmlFor="password" className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Senha:</label>
-            <input
-              type="password"
-              id="password"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+          <div>
+            <label htmlFor="register-password" className="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-gray-200">Senha</label>
+            <input id="register-password" type="password" autoComplete="new-password" minLength={6} required value={password} onChange={event => setPassword(event.target.value)} disabled={!configured || busy} className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-gray-900 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
           </div>
-          <div className="mb-6">
-            <label htmlFor="confirmPassword" className="block text-gray-700 dark:text-gray-300 text-sm font-bold mb-2">Confirmar Senha:</label>
-            <input
-              type="password"
-              id="confirmPassword"
-              className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 mb-3 leading-tight focus:outline-none focus:shadow-outline dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
+          <div>
+            <label htmlFor="confirm-password" className="mb-1.5 block text-sm font-semibold text-gray-700 dark:text-gray-200">Confirmar senha</label>
+            <input id="confirm-password" type="password" autoComplete="new-password" minLength={6} required value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} disabled={!configured || busy} className="w-full rounded-lg border border-gray-300 bg-gray-50 px-3 py-2.5 text-gray-900 outline-none focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white" />
           </div>
-          <div className="flex items-center justify-between">
-            <button
-              type="submit"
-              className="bg-gold-500 hover:bg-gold-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
-            >
-              Registrar
-            </button>
-            <Link href="/login" className="inline-block align-baseline font-bold text-sm text-gold-500 hover:text-gold-800">
-              Já tem uma conta? Faça login
-            </Link>
-          </div>
+          <button type="submit" disabled={!configured || busy} className="w-full rounded-xl bg-gold-500 px-4 py-3 font-bold text-white transition hover:bg-gold-600 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Aguarde…' : 'Criar conta'}</button>
         </form>
-      </div>
-    </div>
+        <p className="mt-5 text-center text-sm text-gray-600 dark:text-gray-300">Já tem conta? <Link href="/login" className="font-semibold text-gold-600 hover:underline dark:text-gold-400">Entrar</Link></p>
+      </section>
+    </main>
   );
 }

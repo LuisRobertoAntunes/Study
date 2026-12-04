@@ -9,8 +9,9 @@ import { BsList } from 'react-icons/bs';
 import ThemeToggleButton from './ThemeToggleButton';
 import PlanSelector from './PlanSelector';
 import { useTheme } from '../context/ThemeContext';
-import { useSession, signOut } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 import { FaSignOutAlt, FaExclamationTriangle } from 'react-icons/fa';
+import { useSupabaseAuth } from '@/context/SupabaseAuthContext';
 
 
 const Sidebar = () => {
@@ -19,6 +20,7 @@ const Sidebar = () => {
   const pathname = usePathname();
   const { theme } = useTheme();
   const { data: session, status } = useSession();
+  const { signOut: signOutStudy } = useSupabaseAuth();
 
   const logoSrc = theme === 'dark' ? '/logo-modo-escuro.svg' : '/logo.svg';
 
@@ -119,7 +121,7 @@ const Sidebar = () => {
                 Cancelar
               </button>
               <button
-                onClick={() => signOut({ callbackUrl: '/login' })}
+                onClick={() => { void signOutStudy(); }}
                 className="flex-1 px-4 py-2.5 rounded-xl bg-red-600 text-white font-semibold hover:bg-red-700 transition-colors shadow-lg shadow-red-600/20"
               >
                 Sair

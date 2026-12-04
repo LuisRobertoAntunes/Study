@@ -31,6 +31,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -51,4 +52,4 @@ puppeteer_data/
 **/chrome.dll
 **/chrome-headless-shell.exe
 release.ps1
-
+.env.example

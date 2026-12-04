@@ -526,35 +526,86 @@ export async function exportFullBackupAction(): Promise<any> {
 
 export async function restoreFullBackupAction(backupData: {
   plans: { fileName: string, content: any }[],
-  cycles?: { fileName: string, content: any }[]
+  cycles?: { fileName: string, content: any }[],
+  clientData?: Record<string, unknown>
 }): Promise<{ success: boolean; error?: string }> {
   const dataDir = await getUserDataDirectory();
+  let stagingDir: string | null = null;
+  let previousDir: string | null = null;
   try {
-    const existingFiles = await fs.readdir(dataDir);
-    for (const file of existingFiles) {
-      if (file.endsWith('.json') || file.endsWith('.cycle.json')) {
-        await fs.unlink(path.join(dataDir, file));
-      }
-    }
-
-    if (!backupData.plans || !Array.isArray(backupData.plans)) {
+    if (!backupData || !Array.isArray(backupData.plans) || (backupData.clientData !== undefined && (!backupData.clientData || typeof backupData.clientData !== 'object' || Array.isArray(backupData.clientData)))) {
       throw new Error("O backup está faltando a lista de 'planos' ou ela é inválida.");
     }
 
-    for (const plan of backupData.plans) {
-      const filePath = path.join(dataDir, plan.fileName);
-      await fs.writeFile(filePath, JSON.stringify(plan.content, null, 2), 'utf-8');
-    }
+    const allEntries = [
+      ...backupData.plans.map(entry => ({ ...entry, kind: 'plan' as const })),
+      ...(backupData.cycles || []).map(entry => ({ ...entry, kind: 'cycle' as const })),
+    ];
+    const seenNames = new Set<string>();
+    for (const entry of allEntries) {
+      const fileName = entry?.fileName;
+      if (typeof fileName !== 'string' || !fileName || fileName.trim() !== fileName || fileName.length > 240 ||
+          fileName.includes('/') || fileName.includes('\\') || fileName.includes('\0') || fileName === '.' || fileName === '..' ||
+          path.basename(fileName) !== fileName || fileName.toLowerCase() === 'users.json') {
+        throw new Error('O backup contém um nome de arquivo inválido. Nenhum dado local foi alterado.');
+      }
+      if (entry.kind === 'cycle' ? !fileName.endsWith('.cycle.json') : (!fileName.endsWith('.json') || fileName.endsWith('.cycle.json'))) {
+        throw new Error('O backup contém um arquivo incompatível. Nenhum dado local foi alterado.');
+      }
+      if (!entry.content || typeof entry.content !== 'object' || Array.isArray(entry.content)) {
+        throw new Error('O backup contém um arquivo de dados inválido. Nenhum dado local foi alterado.');
+      }
+      const key = fileName.toLocaleLowerCase('en-US');
+      if (seenNames.has(key)) throw new Error('O backup contém nomes de arquivo duplicados. Nenhum dado local foi alterado.');
+      seenNames.add(key);
 
-    if (backupData.cycles && Array.isArray(backupData.cycles)) {
-      for (const cycle of backupData.cycles) {
-        const filePath = path.join(dataDir, cycle.fileName);
-        await fs.writeFile(filePath, JSON.stringify(cycle.content, null, 2), 'utf-8');
+      const resolvedPath = path.resolve(dataDir, fileName);
+      const relativePath = path.relative(dataDir, resolvedPath);
+      if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+        throw new Error('O backup tentou acessar um caminho fora da pasta de dados. Nenhum dado local foi alterado.');
       }
     }
 
+    stagingDir = path.join(dataDir, `.study-restore-${crypto.randomUUID()}`);
+    previousDir = path.join(dataDir, `.study-previous-${crypto.randomUUID()}`);
+    await fs.mkdir(stagingDir, { recursive: false });
+    await fs.mkdir(previousDir, { recursive: false });
+    for (const entry of allEntries) {
+      await fs.writeFile(path.join(stagingDir, entry.fileName), JSON.stringify(entry.content, null, 2), 'utf-8');
+    }
+
+    const existingEntries = await fs.readdir(dataDir, { withFileTypes: true });
+    const existingFiles = existingEntries
+      .filter(entry => entry.isFile() && (entry.name.endsWith('.json') || entry.name.endsWith('.cycle.json')))
+      .map(entry => entry.name);
+    const movedOldFiles: string[] = [];
+    const installedFiles: string[] = [];
+    try {
+      for (const fileName of existingFiles) {
+        await fs.rename(path.join(dataDir, fileName), path.join(previousDir, fileName));
+        movedOldFiles.push(fileName);
+      }
+      for (const entry of allEntries) {
+        await fs.rename(path.join(stagingDir, entry.fileName), path.join(dataDir, entry.fileName));
+        installedFiles.push(entry.fileName);
+      }
+    } catch (writeError) {
+      for (const fileName of installedFiles) await fs.rm(path.join(dataDir, fileName), { force: true });
+      for (const fileName of movedOldFiles) {
+        await fs.rename(path.join(previousDir, fileName), path.join(dataDir, fileName));
+      }
+      throw writeError;
+    }
+
+    await fs.rm(previousDir, { recursive: true, force: true });
+    await fs.rm(stagingDir, { recursive: true, force: true });
+    stagingDir = null;
+    previousDir = null;
+
     return { success: true };
   } catch (error: any) {
+    if (stagingDir) await fs.rm(stagingDir, { recursive: true, force: true }).catch(() => undefined);
+    if (previousDir) await fs.rm(previousDir, { recursive: true, force: true }).catch(() => undefined);
     console.error('Erro durante a restauração do backup:', error);
     return { success: false, error: error.message || 'Falha ao restaurar o backup.' };
   }

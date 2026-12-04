@@ -18,4 +18,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
   onUpdateDownloaded: (callback) => ipcRenderer.on('update-downloaded', (event, version) => callback(version)),
   onUpdateError: (callback) => ipcRenderer.on('update-error', (event, message) => callback(message)),
   quitAndInstall: () => ipcRenderer.send('quit-and-install'),
+  openSupabaseAuthUrl: (url) => ipcRenderer.invoke('open-supabase-auth-url', url),
+  onSupabaseAuthUrl: (callback) => {
+    const listener = (_event, url) => callback(url);
+    ipcRenderer.on('supabase-auth-url', listener);
+    ipcRenderer.send('supabase-auth-ready');
+    return () => ipcRenderer.removeListener('supabase-auth-url', listener);
+  },
 });

@@ -5,6 +5,7 @@ import { FaDownload, FaUpload, FaExclamationTriangle, FaSpinner, FaFolderOpen, F
 import { useData } from '../../context/DataContext';
 import DeleteAllDataModal from '../../components/DeleteAllDataModal';
 import ImportConfirmationModal from '../../components/ImportConfirmationModal';
+import CloudSyncPanel from '../../components/CloudSyncPanel';
 import { useNotification } from '../../context/NotificationContext';
 import { formatLocalDate } from '../../lib/dateUtils';
 
@@ -155,6 +156,10 @@ const BackupPage = () => {
         <FaHistory className="mr-3 text-gold-500" />
         Backup e Restauração
       </h1>
+
+      <div className="mb-8">
+        <CloudSyncPanel />
+      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         
