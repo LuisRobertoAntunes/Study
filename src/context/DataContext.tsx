@@ -30,6 +30,7 @@ import {
 } from '../app/actions';
 import { useNotification } from './NotificationContext';
 import { addDaysToDateOnly, calendarDayNumber, formatLocalDate, parseLocalDate } from '../lib/dateUtils';
+import { calculateCycleProgressValues, filterCycleRecordsFromTimestamp } from '../lib/studyCycleProgress';
 
 // --- INTERFACES HIERÁRQUICAS ---
 export interface EditalTopic {
@@ -178,6 +179,14 @@ export interface StudySession {
   subject: string; // Manter por enquanto para compatibilidade e exibição
   duration: number;
   color: string;
+}
+
+export interface CycleCreationSettings {
+  mode: 'guided' | 'manual';
+  selectedSubjects: string[];
+  subjectSettings?: { [subjectId: string]: { importance: number; knowledge: number } };
+  minSession?: string;
+  maxSession?: string;
 }
 
 export interface Stats {
@@ -835,7 +844,7 @@ interface DataContextType {
   handleConsistencyNav: (direction: number) => void;
   studyCycle: StudySession[] | null;
   setStudyCycle: React.Dispatch<React.SetStateAction<StudySession[] | null>>;
-  generateStudyCycle: (settings: any) => void;
+  generateStudyCycle: (settings: any) => boolean;
   resetStudyCycle: () => void;
   loading: boolean;
   sessionProgressMap: { [key: string]: number };
@@ -883,6 +892,11 @@ interface DataContextType {
   availableCategories: string[];
   clearAllData: () => Promise<void>;
   cycleGenerationTimestamp: number | null;
+  setCycleGenerationTimestamp: React.Dispatch<React.SetStateAction<number | null>>;
+  cycleCountBaseline: number | null;
+  setCycleCountBaseline: React.Dispatch<React.SetStateAction<number | null>>;
+  cycleCreationSettings: CycleCreationSettings | null;
+  setCycleCreationSettings: React.Dispatch<React.SetStateAction<CycleCreationSettings | null>>;
 }
 
 const DataContext = createContext<DataContextType | undefined>(undefined);
@@ -1013,78 +1027,11 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [subjects, setSubjects] = useState<EditalSubject[]>([]);
   const [isPlanDataLoaded, setIsPlanDataLoaded] = useState(false);
   const [cycleGenerationTimestamp, setCycleGenerationTimestamp] = useState<number | null>(null);
+  const [cycleCountBaseline, setCycleCountBaseline] = useState<number | null>(null);
+  const [cycleCreationSettings, setCycleCreationSettings] = useState<CycleCreationSettings | null>(null);
 
-  const calculateProgressValues = (currentStudyRecords: StudyRecord[], currentStudyCycle: StudySession[] | null) => {
-    if (!currentStudyCycle || currentStudyCycle.length === 0) {
-      return { numCompletedCycles: 0, progressInCurrentCycle: 0, newSessionProgressMap: {}, totalCycleDuration: 0 }; 
-    }
-
-    let totalProgressMinutes = 0;
-    // Revisões marcadas para "Contabilizar no Planejamento" entram nas estatísticas gerais
-    // (constância, horas estudadas, questões etc.), mas NÃO devem descontar horas do ciclo
-    // de estudos — só teoria/questões/leitura de lei/jurisprudência afetam o ciclo.
-    const sortedRecords = [...currentStudyRecords]
-      .filter(record => record.countInPlanning)
-      .sort((a, b) => a.date.localeCompare(b.date));
-
-    sortedRecords.forEach(record => {
-      totalProgressMinutes += record.studyTime / 60000;
-    });
-
-    const totalCycleDuration = currentStudyCycle.reduce((acc, s) => acc + s.duration, 0);
-
-    if (totalCycleDuration > 0) {
-      const numCompletedCycles = Math.floor(totalProgressMinutes / totalCycleDuration);
-      const completedCyclesTime = totalCycleDuration * numCompletedCycles;
-
-      let progressInCurrentCycle = 0;
-      const newSessionProgressMap: { [key: string]: number } = {};
-      currentStudyCycle.forEach(session => {
-        newSessionProgressMap[session.id as string] = 0;
-      });
-
-      let cumulativeTime = 0;
-
-      for (const record of sortedRecords) {
-        const recordDuration = record.studyTime / 60000;
-        const previousCumulativeTime = cumulativeTime;
-        cumulativeTime += recordDuration;
-
-        if (cumulativeTime <= completedCyclesTime) {
-          continue;
-        }
-
-        let timeToProcessInCurrentCycle = recordDuration;
-        if (previousCumulativeTime < completedCyclesTime) {
-          timeToProcessInCurrentCycle = cumulativeTime - completedCyclesTime;
-        }
-
-        progressInCurrentCycle += timeToProcessInCurrentCycle;
-        let remainingTimeToDistribute = timeToProcessInCurrentCycle;
-
-        for (const session of currentStudyCycle) {
-          if (session.subjectId === record.subjectId) {
-            const currentSessionProgress = newSessionProgressMap[session.id as string] || 0;
-            if (currentSessionProgress < session.duration) {
-              const remainingCapacity = session.duration - currentSessionProgress;
-              const amountToDistribute = Math.min(remainingTimeToDistribute, remainingCapacity);
-              
-              newSessionProgressMap[session.id as string] = (newSessionProgressMap[session.id as string] || 0) + amountToDistribute;
-              remainingTimeToDistribute -= amountToDistribute;
-
-              if (remainingTimeToDistribute <= 0) {
-                break;
-              }
-            }
-          }
-        }
-      }
-
-      return { numCompletedCycles, progressInCurrentCycle, newSessionProgressMap, totalCycleDuration };
-    }
-
-    return { numCompletedCycles: 0, progressInCurrentCycle: 0, newSessionProgressMap: {}, totalCycleDuration: 0 };
-  };
+  const calculateProgressValues = (currentStudyRecords: StudyRecord[], currentStudyCycle: StudySession[] | null) =>
+    calculateCycleProgressValues(currentStudyRecords, currentStudyCycle, cycleCountBaseline ?? 0);
 
   const setSelectedDataFile = useCallback((fileName: string) => {
     if (fileName !== selectedDataFile) {
@@ -1233,6 +1180,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
           setStudyDays(serverCycleData.studyDays);
           setCompletedCycles(serverCycleData.completedCycles || 0);
           setCycleGenerationTimestamp(serverCycleData.cycleGenerationTimestamp || null);
+          setCycleCountBaseline(serverCycleData.cycleCountBaseline ?? null);
+          setCycleCreationSettings(serverCycleData.cycleCreationSettings ?? null);
         }
       }
       setLoading(false);
@@ -1302,6 +1251,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
           setStudyDays(serverCycleData.studyDays);
           setCompletedCycles(serverCycleData.completedCycles || 0);
           setCycleGenerationTimestamp(serverCycleData.cycleGenerationTimestamp || null);
+          setCycleCountBaseline(serverCycleData.cycleCountBaseline ?? null);
+          setCycleCreationSettings(serverCycleData.cycleCreationSettings ?? null);
         } else {
           setStudyCycle(null);
           setStudyHours('40');
@@ -1312,6 +1263,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
           setStudyDays(['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta']);
           setCompletedCycles(0);
           setCycleGenerationTimestamp(null);
+          setCycleCountBaseline(0);
+          setCycleCreationSettings(null);
         }
         setLoading(false);
         setIsPlanDataLoaded(true);
@@ -1324,11 +1277,12 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     if (!loading && isPlanDataLoaded && selectedDataFile) {
       const cycleData = {
         studyCycle, studyHours, weeklyQuestionsGoal, currentProgressMinutes,
-        sessionProgressMap, reminderNotes, studyDays, completedCycles, cycleGenerationTimestamp
+        sessionProgressMap, reminderNotes, studyDays, completedCycles, cycleGenerationTimestamp,
+        cycleCountBaseline, cycleCreationSettings,
       };
       saveStudyCycleToFile(selectedDataFile, cycleData);
     }
-  }, [studyCycle, studyHours, weeklyQuestionsGoal, currentProgressMinutes, sessionProgressMap, reminderNotes, studyDays, completedCycles, cycleGenerationTimestamp, loading, isPlanDataLoaded, selectedDataFile]);
+  }, [studyCycle, studyHours, weeklyQuestionsGoal, currentProgressMinutes, sessionProgressMap, reminderNotes, studyDays, completedCycles, cycleGenerationTimestamp, cycleCountBaseline, cycleCreationSettings, loading, isPlanDataLoaded, selectedDataFile]);
 
   useEffect(() => {
     async function updateStats() {
@@ -1344,28 +1298,23 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
 
   const [isAnimatingCompletion, setIsAnimatingCompletion] = useState(false);
 
+  const currentCycleRecords = useMemo(() => {
+    const cycleDateKey = cycleGenerationTimestamp
+      ? formatLocalDate(new Date(cycleGenerationTimestamp))
+      : '';
+    return filterCycleRecordsFromTimestamp(
+      studyRecords,
+      cycleGenerationTimestamp,
+      cycleDateKey,
+      cycleCountBaseline !== null,
+    );
+  }, [studyRecords, cycleGenerationTimestamp, cycleCountBaseline]);
+
   // Controller useEffect
   useEffect(() => {
     if (!studyCycle || !studyRecords || isAnimatingCompletion) return;
 
-    const recordsToConsider = cycleGenerationTimestamp
-      ? studyRecords.filter(r => {
-        // Tenta obter o timestamp preciso do ID do registro
-        const idParts = r.id.split('-');
-        const recordTimestamp = parseInt(idParts[0], 10);
-
-        // Se o ID contiver um timestamp válido, use-o para uma filtragem precisa
-        if (!isNaN(recordTimestamp)) {
-          return recordTimestamp >= cycleGenerationTimestamp;
-        }
-
-        // Fallback para registros mais antigos ou com formato de ID diferente
-        const cycleDate = new Date(cycleGenerationTimestamp);
-        return r.date >= formatLocalDate(cycleDate);
-      })
-      : studyRecords;
-
-    const { numCompletedCycles, progressInCurrentCycle, newSessionProgressMap } = calculateProgressValues(recordsToConsider, studyCycle);
+    const { numCompletedCycles, progressInCurrentCycle, newSessionProgressMap } = calculateProgressValues(currentCycleRecords, studyCycle);
 
     if (numCompletedCycles > completedCycles) {
       setIsAnimatingCompletion(true);
@@ -1377,12 +1326,12 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       setCurrentProgressMinutes(progressInCurrentCycle);
       setSessionProgressMap(newSessionProgressMap);
     }
-  }, [studyRecords, studyCycle, completedCycles, isAnimatingCompletion, cycleGenerationTimestamp]);
+  }, [studyRecords, studyCycle, completedCycles, isAnimatingCompletion, cycleGenerationTimestamp, cycleCountBaseline, currentCycleRecords]);
 
   // Animation useEffect
   useEffect(() => {
     if (isAnimatingCompletion) {
-      const { numCompletedCycles, progressInCurrentCycle, newSessionProgressMap, totalCycleDuration } = calculateProgressValues(studyRecords, studyCycle);
+      const { numCompletedCycles, progressInCurrentCycle, newSessionProgressMap, totalCycleDuration } = calculateProgressValues(currentCycleRecords, studyCycle);
 
       // 1. Set to 100% and show notification
       setCurrentProgressMinutes(totalCycleDuration);
@@ -1405,7 +1354,7 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
 
       return () => clearTimeout(timer);
     }
-  }, [isAnimatingCompletion, studyRecords, studyCycle, showNotification]);
+  }, [isAnimatingCompletion, currentCycleRecords, studyCycle, showNotification, cycleCountBaseline]);
 
   const addStudyRecord = useCallback(async (record: Omit<StudyRecord, 'id' | 'subjectId'> & { subject: string }, linkedReviewId?: string) => {
     if (!selectedDataFile) {
@@ -1752,17 +1701,30 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     subjectSettings: any;
     subjects: any[];
     weeklyQuestionsGoal: string;
-  }) => {
+    mode?: 'guided' | 'manual';
+    preserveCompletedCycles?: boolean;
+  }): boolean => {
     const finalCycle = generateStudyCycleLogic(settings);
+    if (finalCycle.length === 0) return false;
     setStudyCycle(finalCycle);
-    // Reset explícito para garantir que o novo ciclo comece do zero.
+    const preserveCompletedCycles = settings.preserveCompletedCycles === true;
+    const newBaseline = preserveCompletedCycles ? completedCycles : 0;
+    setCycleCountBaseline(newBaseline);
     setSessionProgressMap({});
     setCurrentProgressMinutes(0);
-    setCompletedCycles(0);
+    if (!preserveCompletedCycles) setCompletedCycles(0);
     setCycleGenerationTimestamp(Date.now());
     setStudyHours(String(settings.studyHours));
     setWeeklyQuestionsGoal(settings.weeklyQuestionsGoal);
-  }, [topicScores, showNotification]);
+    setCycleCreationSettings({
+      mode: settings.mode || 'guided',
+      selectedSubjects: settings.subjects.map((subject: EditalSubject) => String(subject.id)),
+      subjectSettings: settings.subjectSettings || {},
+      minSession: String(settings.minSession),
+      maxSession: String(settings.maxSession),
+    });
+    return true;
+  }, [topicScores, showNotification, completedCycles]);
 
   const resetStudyCycle = useCallback(async () => {
     if (selectedDataFile) {
@@ -1773,6 +1735,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
     setCurrentProgressMinutes(0);
     setCompletedCycles(0);
     setCycleGenerationTimestamp(null); // Adicionado para limpar o timestamp
+    setCycleCountBaseline(0);
+    setCycleCreationSettings(null);
     setStudyDays(['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta']);
     showNotification('Planejamento removido. Você pode criar um novo ciclo.', 'success');
   }, [selectedDataFile, showNotification]);
@@ -1970,6 +1934,9 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
 // Ficar de olho nisso aqui 
 
   const exportAllData = useCallback(async () => {
+    if (authStatus !== 'authenticated' || !session?.user?.id) {
+      throw new Error('Entre na sua conta para exportar os dados.');
+    }
     const serverData = await exportFullBackupAction();
     const normalizedSessionProgressMap = Object.fromEntries(
   Object.entries(sessionProgressMap).map(([key, value]) => [
@@ -1984,6 +1951,8 @@ const clientData = {
   studyCycle,
   sessionProgressMap: normalizedSessionProgressMap,
   completedCycles,
+  cycleCountBaseline,
+  cycleCreationSettings,
   currentProgressMinutes: Math.round(currentProgressMinutes),
   studyHours,
   weeklyQuestionsGoal,
@@ -1992,7 +1961,8 @@ const clientData = {
 };
     return { ...serverData, clientData };
   }, [
-    selectedDataFile, studyCycle, sessionProgressMap, completedCycles,
+    authStatus, session?.user?.id,
+    selectedDataFile, studyCycle, sessionProgressMap, completedCycles, cycleCountBaseline, cycleCreationSettings,
     currentProgressMinutes, studyHours, weeklyQuestionsGoal, studyDays, reminderNotes,
   ]);
 
@@ -2009,6 +1979,8 @@ const clientData = {
       studyCycle,
       sessionProgressMap,
       completedCycles,
+      cycleCountBaseline,
+      cycleCreationSettings,
       currentProgressMinutes,
       studyHours,
       weeklyQuestionsGoal,
@@ -2038,7 +2010,7 @@ const clientData = {
     } else {
       throw new Error(result.error || 'Falha ao restaurar o backup no servidor.');
     }
-  }, [showNotification, selectedDataFile, studyCycle, sessionProgressMap, completedCycles, currentProgressMinutes, studyHours, weeklyQuestionsGoal, studyDays, reminderNotes]);
+  }, [showNotification, selectedDataFile, studyCycle, sessionProgressMap, completedCycles, cycleCountBaseline, cycleCreationSettings, currentProgressMinutes, studyHours, weeklyQuestionsGoal, studyDays, reminderNotes]);
 
   const refreshPlans = useCallback(async () => {
     if (authStatus !== 'authenticated') return;
@@ -2241,7 +2213,8 @@ const clientData = {
       reminderNotes, addReminderNote, toggleReminderNote, deleteReminderNote,
       updateReminderNote, exportAllData, importAllData, deletePlan, renameSubject, saveSubject, syncSubjectColorInCycle,
       topicScores, getRecommendedSession, updateTopicWeight, availableSubjects, availableCategories, clearAllData, refreshPlans,
-      cycleGenerationTimestamp,
+      cycleGenerationTimestamp, setCycleGenerationTimestamp, cycleCountBaseline, setCycleCountBaseline,
+      cycleCreationSettings, setCycleCreationSettings,
     }}>      <BackupManager />
       {children}
     </DataContext.Provider>
@@ -2259,6 +2232,7 @@ export const useData = () => {
 // Componente interno para gerenciar o backup automático sem poluir o DataProvider
 const BackupManager = () => {
   const { exportAllData } = useData();
+  const { status: authStatus } = useSession();
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.electronAPI) return;
@@ -2280,6 +2254,7 @@ const BackupManager = () => {
     initializeDefaultSettings();
 
     const runBackup = async () => {
+      if (authStatus !== 'authenticated') return;
       const settings = JSON.parse(localStorage.getItem('backupSettings') || '{}');
       if (!settings.enabled || !settings.folderPath) return;
 
@@ -2335,7 +2310,7 @@ const BackupManager = () => {
     return () => {
       clearInterval(intervalId);
     };
-  }, [exportAllData]);
+  }, [exportAllData, authStatus]);
 
   return null;
 };

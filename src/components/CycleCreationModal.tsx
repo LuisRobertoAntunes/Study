@@ -6,6 +6,7 @@ import { PlanData, updateAllTopicWeightsAction, renameSubjectAction } from '../a
 import { useNotification } from '../context/NotificationContext';
 import { FaMagic, FaTools, FaSearch, FaTimes, FaStar, FaClock, FaCalendarAlt, FaHourglassHalf, FaQuestionCircle, FaCheckCircle, FaCopy, FaHandSparkles } from 'react-icons/fa';
 import TopicWeightsModal from './TopicWeightsModal';
+import { buildManualCycleSnapshot } from '../lib/cyclePlanning';
 
 // Interfaces
 interface Subject {
@@ -45,6 +46,8 @@ interface CycleCreationModalProps {
     minSession: string;
     maxSession: string;
     studyDays: string[];
+    mode: 'guided' | 'manual';
+    manualSessions: StudySession[];
   };
 }
 
@@ -56,6 +59,10 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
     setCurrentProgressMinutes, 
     setCompletedCycles, 
     setSessionProgressMap, 
+    completedCycles,
+    setCycleCountBaseline,
+    setCycleGenerationTimestamp,
+    setCycleCreationSettings,
     studyHours: dataContextStudyHours, 
     weeklyQuestionsGoal: dataContextWeeklyQuestionsGoal, 
     setStudyHours: setContextStudyHours, 
@@ -97,7 +104,11 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
   const [isTopicWeightsModalOpen, setIsTopicWeightsModalOpen] = useState(false);
   const [selectedSubjectForWeights, setSelectedSubjectForWeights] = useState<Subject | null>(null);
 
-  const subjectMap = useMemo(() => new Map(subjects.map(s => [s.id, s])), [subjects]);
+  const subjectMap = useMemo(() => new Map(subjects.map(s => [String(s.id), s])), [subjects]);
+  const manualCycleSnapshot = useMemo(
+    () => buildManualCycleSnapshot(manualStudySessions, subjects),
+    [manualStudySessions, subjects],
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -109,7 +120,8 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
         setMinSession(initialData.minSession || '60');
         setMaxSession(initialData.maxSession || '120');
         setStudyDays(initialData.studyDays || ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta']);
-        setModalStep(1);
+        setManualStudySessions(initialData.manualSessions || []);
+        setModalStep(initialData.mode === 'manual' ? 4 : 1);
       } else {
         setStudyHours(dataContextStudyHours || '40');
         setWeeklyQuestionsGoal(dataContextWeeklyQuestionsGoal || '250');
@@ -118,6 +130,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
         setMinSession('60');
         setMaxSession('120');
         setStudyDays(['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta']);
+        setManualStudySessions([]);
         setModalStep(0);
       }
     }
@@ -217,14 +230,17 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
 
     const selectedSubjectsData = subjects.filter(s => selectedSubjectIds.includes(s.id));
 
-    generateStudyCycle({
+    const generated = generateStudyCycle({
       studyHours: parseInt(studyHours),
       minSession: parseInt(minSession),
       maxSession: parseInt(maxSession),
       subjectSettings,
       subjects: selectedSubjectsData,
       weeklyQuestionsGoal: weeklyQuestionsGoal,
+      mode: 'guided',
+      preserveCompletedCycles: isEditing,
     });
+    if (!generated) return;
     setContextStudyDays(studyDays);
     onClose();
   };
@@ -233,6 +249,9 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
     setStudyCycle([]);
     setCurrentProgressMinutes(0);
     setCompletedCycles(0);
+    setCycleCountBaseline(0);
+    setCycleGenerationTimestamp(Date.now());
+    setCycleCreationSettings({ mode: 'manual', selectedSubjects: [] });
     setContextStudyHours(studyHours);
     setContextWeeklyQuestionsGoal(weeklyQuestionsGoal);
     onClose();
@@ -250,12 +269,16 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
       return;
     }
 
-    const selectedSubjectData = subjectMap.get(newManualSessionSubjectId);
-    if (!selectedSubjectData) return;
+    const selectedSubjectData = subjectMap.get(String(newManualSessionSubjectId)) ||
+      subjects.find(subject => subject.subject.trim().toLocaleLowerCase() === newManualSessionSubjectId.trim().toLocaleLowerCase());
+    if (!selectedSubjectData) {
+      showNotification('Não foi possível localizar a matéria selecionada no plano atual. Atualize o plano e tente novamente.', 'error');
+      return;
+    }
 
     const newSession: StudySession = {
-      id: Date.now(),
-      subjectId: selectedSubjectData.id,
+      id: typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`,
+      subjectId: String(selectedSubjectData.id || newManualSessionSubjectId),
       subject: selectedSubjectData.subject,
       duration: duration,
       color: selectedSubjectData.color || '#94A3B8',
@@ -286,12 +309,18 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
       showNotification('Adicione pelo menos uma sessão para salvar o ciclo.', 'error');
       return;
     }
-    const totalManualDurationMinutes = manualStudySessions.reduce((sum, session) => sum + session.duration, 0);
-    setStudyCycle(manualStudySessions);
+    const { sessions: sessionsToSave, totalMinutes: totalManualDurationMinutes } = buildManualCycleSnapshot(manualStudySessions, subjects);
+    setStudyCycle(sessionsToSave);
     setSessionProgressMap({});
     setCurrentProgressMinutes(0);
-    setCompletedCycles(0);
-    setContextStudyHours((totalManualDurationMinutes / 60).toFixed(1));
+    if (!isEditing) setCompletedCycles(0);
+    setCycleCountBaseline(isEditing ? completedCycles : 0);
+    setCycleGenerationTimestamp(Date.now());
+    setCycleCreationSettings({
+      mode: 'manual',
+      selectedSubjects: [...new Set(sessionsToSave.map(session => session.subjectId))],
+    });
+    setContextStudyHours(String(Math.round((totalManualDurationMinutes / 60) * 1_000_000) / 1_000_000));
     setContextWeeklyQuestionsGoal(weeklyQuestionsGoal);
     setContextStudyDays(studyDays);
     onClose();
@@ -711,13 +740,13 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
           </div>
         );
       case 4:
-        const totalManualDuration = manualStudySessions.reduce((sum, session) => sum + session.duration, 0);
+        const totalManualDuration = manualCycleSnapshot.totalMinutes;
         const selectedManualSubject = subjectMap.get(newManualSessionSubjectId);
 
         return (
           <div className="bg-white dark:bg-gray-800 p-8 rounded-lg">
-            <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">Criação Manual do Ciclo</h2>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">Adicione sessões de estudo uma a uma para montar seu ciclo.</p>
+            <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">{isEditing ? 'Edição Manual do Ciclo' : 'Criação Manual do Ciclo'}</h2>
+            <p className="text-gray-600 dark:text-gray-300 mb-6">Revise as sessões existentes ou adicione novas sessões ao seu ciclo.</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
               <div>
@@ -813,10 +842,10 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
               <div>
-                <label className="block text-lg font-semibold text-gray-700 mb-2 flex items-center">
-                  <FaClock className="mr-3 text-gold-500 dark:text-gold-400" />
-                  Horas Semanais
-                </label>
+                  <label className="block text-lg font-semibold text-gray-700 mb-2 flex items-center">
+                    <FaClock className="mr-3 text-gold-500 dark:text-gold-400" />
+                  Total do ciclo
+                  </label>
                 <p className="text-2xl font-bold text-gray-800 dark:text-gray-100">{(totalManualDuration / 60).toFixed(1)}h</p>
               </div>
               <div>

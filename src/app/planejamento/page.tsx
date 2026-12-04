@@ -267,11 +267,12 @@ const SortableItem = ({
 export default function Planejamento() {
   const {
     selectedDataFile, addStudyRecord, updateStudyRecord, resetStudyCycle,
-    studyCycle, setStudyCycle, completedCycles, currentProgressMinutes, sessionProgressMap, generateStudyCycle,
+    studyCycle, setStudyCycle, completedCycles, currentProgressMinutes, setCurrentProgressMinutes, sessionProgressMap, setSessionProgressMap, generateStudyCycle,
     setCurrentStudySession, initialStudyRecord, setInitialStudyRecord, stopwatchTargetDuration,
     setStopwatchTargetDuration, stopwatchModalSubject, setStopwatchModalSubject,
     handleCompleteSession, currentStudySession, studyHours, setStudyHours, weeklyQuestionsGoal,
-    setWeeklyQuestionsGoal, studyDays, setStudyDays, getRecommendedSession, studyRecords, deleteStudyRecord, cycleGenerationTimestamp
+    setWeeklyQuestionsGoal, studyDays, setStudyDays, getRecommendedSession, studyRecords, deleteStudyRecord,
+    cycleGenerationTimestamp, setCycleGenerationTimestamp, setCycleCountBaseline, cycleCreationSettings
   } = useData();
   const { showNotification } = useNotification();
 
@@ -297,6 +298,25 @@ export default function Planejamento() {
   const [durationToAdd, setDurationToAdd] = useState<number>(60);
   const [sessionToReset, setSessionToReset] = useState<StudySession | null>(null);
   const [isResetCycleModalOpen, setIsResetCycleModalOpen] = useState(false);
+
+  const cycleEditInitialData = useMemo(() => {
+    if (!studyCycle) return undefined;
+    const hasLegacyManualSession = studyCycle.some(session =>
+      typeof session.id === 'number' || /-session-(manual|copy)$/.test(String(session.id)),
+    );
+    const mode = cycleCreationSettings?.mode || (studyCycle.length === 0 || hasLegacyManualSession ? 'manual' : 'guided');
+    return {
+      studyHours,
+      weeklyQuestionsGoal,
+      subjectSettings: cycleCreationSettings?.subjectSettings || subjectSettings,
+      selectedSubjects: [...new Set(studyCycle.map(session => String(session.subjectId)))],
+      minSession: cycleCreationSettings?.minSession || minSession,
+      maxSession: cycleCreationSettings?.maxSession || maxSession,
+      studyDays,
+      mode,
+      manualSessions: studyCycle,
+    };
+  }, [studyCycle, studyHours, weeklyQuestionsGoal, cycleCreationSettings, subjectSettings, minSession, maxSession, studyDays]);
 
   useEffect(() => {
     setIsClient(true);
@@ -412,6 +432,10 @@ export default function Planejamento() {
 
   const handleDeleteSession = (id: string) => {
     if (!studyCycle) return;
+    setCycleCountBaseline(completedCycles);
+    setCycleGenerationTimestamp(Date.now());
+    setCurrentProgressMinutes(0);
+    setSessionProgressMap({});
     setStudyCycle(prevCycle => prevCycle ? prevCycle.filter(s => s.id !== id) : null);
   };
 
@@ -426,6 +450,10 @@ export default function Planejamento() {
 
   const handleDuplicateSession = (session: StudySession) => {
     if (!studyCycle) return;
+    setCycleCountBaseline(completedCycles);
+    setCycleGenerationTimestamp(Date.now());
+    setCurrentProgressMinutes(0);
+    setSessionProgressMap({});
     const newSession = { ...session, id: `${Date.now()}-session-copy` };
     const index = studyCycle.findIndex(s => s.id === session.id);
     if (index > -1) {
@@ -455,6 +483,10 @@ export default function Planejamento() {
       color: subjectData.color || '#94A3B8',
     };
 
+    setCycleCountBaseline(completedCycles);
+    setCycleGenerationTimestamp(Date.now());
+    setCurrentProgressMinutes(0);
+    setSessionProgressMap({});
     setStudyCycle(prev => prev ? [...prev, newSession] : [newSession]);
     setSubjectToAdd('');
   };
@@ -562,11 +594,11 @@ export default function Planejamento() {
               </span>
             </button>
             <button
-              onClick={() => setIsEditMode(prev => !prev)}
-              className={`relative flex items-center px-4 py-2 text-white rounded-lg shadow-lg transition-all duration-300 text-base font-semibold overflow-hidden group ${isEditMode ? 'bg-blue-600 hover:bg-blue-700' : 'bg-blue-500 hover:bg-blue-600'}`}>
+              onClick={() => setIsModalOpen(true)}
+              className="relative flex items-center px-4 py-2 text-white rounded-lg shadow-lg transition-all duration-300 text-base font-semibold overflow-hidden group bg-blue-500 hover:bg-blue-600">
               <span className="absolute top-0 left-[-100%] w-full h-full bg-gradient-to-r from-transparent via-white to-transparent opacity-30 transform -skew-x-30 transition-all duration-700 ease-in-out group-hover:left-[100%]"></span>
               <span className="relative flex items-center">
-                {isEditMode ? 'Concluir Edição' : 'Editar'}
+                Editar ciclo
               </span>
             </button>
             <button onClick={handleResetCycle} className="relative flex items-center px-4 py-2 bg-gold-500 text-white rounded-lg shadow-lg hover:bg-gold-600 transition-all duration-300 text-base font-semibold overflow-hidden group">
@@ -626,9 +658,17 @@ export default function Planejamento() {
               </div>
             </div>
             <div className="md:col-span-4 bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md">
-              <div className="flex border-b border-gray-200 dark:border-gray-700 mb-4">
-                <button onClick={() => setActiveTab('pending')} className={`py-2 px-4 text-lg font-medium ${activeTab === 'pending' ? 'border-b-2 border-gold-500 text-gold-600' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}>Sequência de Estudos</button>
-                <button onClick={() => setActiveTab('completed')} className={`py-2 px-4 text-lg font-medium ${activeTab === 'completed' ? 'border-b-2 border-gold-500 text-gold-600' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}>Estudos Concluídos</button>
+              <div className="flex justify-between items-center border-b border-gray-200 dark:border-gray-700 mb-4">
+                <div className="flex">
+                  <button onClick={() => setActiveTab('pending')} className={`py-2 px-4 text-lg font-medium ${activeTab === 'pending' ? 'border-b-2 border-gold-500 text-gold-600' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}>Sequência de Estudos</button>
+                  <button onClick={() => setActiveTab('completed')} className={`py-2 px-4 text-lg font-medium ${activeTab === 'completed' ? 'border-b-2 border-gold-500 text-gold-600' : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'}`}>Estudos Concluídos</button>
+                </div>
+                <button
+                  onClick={() => setIsEditMode(prev => !prev)}
+                  className="text-sm font-semibold text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 px-2 py-1"
+                >
+                  {isEditMode ? 'Concluir edição rápida' : 'Gerenciar sessões'}
+                </button>
               </div>
               <div className="space-y-4 h-96 overflow-y-auto pr-2">
                 <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
@@ -776,15 +816,7 @@ export default function Planejamento() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         isEditing={!!studyCycle}
-        initialData={studyCycle ? {
-          studyHours,
-          weeklyQuestionsGoal,
-          subjectSettings,
-          selectedSubjects,
-          minSession,
-          maxSession,
-          studyDays,
-        } : undefined}
+        initialData={cycleEditInitialData}
       />
 
       <ConfirmationModal

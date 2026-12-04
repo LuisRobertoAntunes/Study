@@ -53,3 +53,4 @@ puppeteer_data/
 **/chrome-headless-shell.exe
 release.ps1
 .env.example
+.env.local

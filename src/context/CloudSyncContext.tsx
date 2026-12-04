@@ -24,7 +24,7 @@ const CloudSyncContext = createContext<CloudSyncValue | undefined>(undefined);
 
 export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const data = useData();
-  const { exportAllData, importAllData, loading, selectedDataFile, availablePlans, studyPlans, studyRecords, reviewRecords, simuladoRecords, studyCycle, sessionProgressMap, completedCycles, currentProgressMinutes, studyHours, weeklyQuestionsGoal, studyDays, reminderNotes } = data;
+  const { exportAllData, importAllData, loading, selectedDataFile, availablePlans, studyPlans, studyRecords, reviewRecords, simuladoRecords, studyCycle, sessionProgressMap, completedCycles, cycleCountBaseline, cycleCreationSettings, currentProgressMinutes, studyHours, weeklyQuestionsGoal, studyDays, reminderNotes } = data;
   const { data: nextSession } = useSession();
   const auth = useSupabaseAuth();
   const sessionUser = nextSession?.user;
@@ -41,6 +41,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   const busy = useRef(false);
   const mounted = useRef(true);
   const conflictUserId = useRef<string | null>(null);
+  const initialSyncUserId = useRef<string | null>(null);
 
   const publish = useCallback((next: CloudSyncStatus, text: string) => {
     setStatus(next); setMessage(text);
@@ -127,6 +128,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loading || auth.loading) return;
     if (!auth.configured || !userId) {
+      initialSyncUserId.current = null;
       setConflicts([]); setSnapshot(null); conflictUserId.current = null;
       publish('unavailable', auth.configured ? 'Sincronização disponível após entrar com Google/Supabase.' : 'Sincronização em nuvem não configurada neste build.');
       return;
@@ -136,17 +138,26 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     }
     if (statusRef.current === 'conflict' && conflictUserId.current === userId) return;
     if (typeof navigator !== 'undefined' && !navigator.onLine) { publish('offline', 'Sem conexão.'); return; }
+    if (initialSyncUserId.current !== userId) {
+      initialSyncUserId.current = userId;
+      void doSync();
+      return;
+    }
     const schedule = () => { if (timer.current) clearTimeout(timer.current); timer.current = setTimeout(() => { void doSync(); }, 1200); };
     schedule();
     return () => { if (timer.current) clearTimeout(timer.current); };
-  }, [loading, selectedDataFile, availablePlans, studyPlans, studyRecords, reviewRecords, simuladoRecords, studyCycle, sessionProgressMap, completedCycles, currentProgressMinutes, studyHours, weeklyQuestionsGoal, studyDays, reminderNotes, auth.loading, auth.configured, userId, doSync, publish]);
+  }, [loading, selectedDataFile, availablePlans, studyPlans, studyRecords, reviewRecords, simuladoRecords, studyCycle, sessionProgressMap, completedCycles, cycleCountBaseline, cycleCreationSettings, currentProgressMinutes, studyHours, weeklyQuestionsGoal, studyDays, reminderNotes, auth.loading, auth.configured, userId, doSync, publish]);
 
   useEffect(() => {
-    const online = () => { publish('pending', 'Conexão restabelecida; preparando sincronização.'); void doSync(); };
+    const online = () => {
+      if (userId) initialSyncUserId.current = userId;
+      publish('pending', 'Conexão restabelecida; preparando sincronização.');
+      void doSync();
+    };
     const offline = () => publish('offline', 'Sem conexão. As alterações permanecem neste PC.');
     window.addEventListener('online', online); window.addEventListener('offline', offline);
     return () => { window.removeEventListener('online', online); window.removeEventListener('offline', offline); };
-  }, [doSync, publish]);
+  }, [doSync, publish, userId]);
 
   const value = useMemo(() => ({ status, message, lastSyncAt, isSyncing, conflicts, snapshot, syncNow, resolveConflicts: resolve }), [status, message, lastSyncAt, isSyncing, conflicts, snapshot, syncNow, resolve]);
   return <CloudSyncContext.Provider value={value}>{children}</CloudSyncContext.Provider>;

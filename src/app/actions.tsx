@@ -95,6 +95,14 @@ export interface StudyCycleData {
   studyDays: string[];
   completedCycles?: number;
   cycleGenerationTimestamp?: number | null;
+  cycleCountBaseline?: number | null;
+  cycleCreationSettings?: {
+    mode: 'guided' | 'manual';
+    selectedSubjects: string[];
+    subjectSettings?: { [subjectId: string]: { importance: number; knowledge: number } };
+    minSession?: string;
+    maxSession?: string;
+  } | null;
 }
 
 async function getUserDataDirectory(): Promise<string> {
