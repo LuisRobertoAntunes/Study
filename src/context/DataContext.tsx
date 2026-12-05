@@ -31,6 +31,7 @@ import {
 import { useNotification } from './NotificationContext';
 import { addDaysToDateOnly, calendarDayNumber, formatLocalDate, parseLocalDate } from '../lib/dateUtils';
 import { calculateCycleProgressValues, filterCycleRecordsFromTimestamp } from '../lib/studyCycleProgress';
+import { getPagesPerHourMetrics } from '../lib/studyMetrics';
 
 // --- INTERFACES HIERÁRQUICAS ---
 export interface EditalTopic {
@@ -192,6 +193,8 @@ export interface CycleCreationSettings {
 export interface Stats {
   averageStudyTimePerPlannedDay: number;
   plannedStudyDays: number;
+  studiedPlannedDays: number;
+  extraStudyDays: number;
   totalCorrectQuestions: number;
   totalQuestions: number;
   studyTotalCorrectQuestions: number;
@@ -259,6 +262,7 @@ const calculateStats = async (
   let totalStudyTime = 0;
   const uniqueDays = new Set<string>();
   let totalPagesRead = 0;
+  let effectiveReadingTime = 0;
   let totalVideoTime = 0;
   const dailyQuestionStats: { [date: string]: { correct: number; total: number; incorrect: number } } = {};
   const dailyStudyHours: { [date: string]: number } = {};
@@ -416,13 +420,9 @@ const calculateStats = async (
     dailyQuestionStats[date].total += totalQs;
     dailyQuestionStats[date].incorrect += incorrectQs;
 
-    if (record.pages) {
-      record.pages.forEach(pageRange => {
-        if (typeof pageRange === 'object' && 'start' in pageRange && 'end' in pageRange) {
-          totalPagesRead += (pageRange.end - pageRange.start + 1);
-        }
-      });
-    }
+    const pageMetrics = getPagesPerHourMetrics([record]);
+    totalPagesRead += pageMetrics.totalPages;
+    effectiveReadingTime += pageMetrics.effectiveReadingTime;
 
     if (record.videos) {
       record.videos.forEach(video => {
@@ -664,7 +664,7 @@ const calculateStats = async (
   let totalDaysSinceFirstRecord = 0, failedStudyDays = 0, studyConsistencyPercentage = 0;
   const allStudiedDays = new Set(studyRecords.filter(isCountedForConsistency).map(r => r.date));
   
-  let plannedStudyDays = 0;
+  let plannedStudyDays = 0, studiedPlannedDays = 0;
   let averageStudyTimePerPlannedDay = 0;
 
   if (allStudiedDays.size > 0) {
@@ -677,11 +677,14 @@ const calculateStats = async (
       for (let i = 0; i < totalDaysSinceFirstRecord; i++) {
         const dateKey = addDaysToDateOnly(firstDay, i);
         const dayOfWeek = parseLocalDate(dateKey).getUTCDay();
-        if (studyDayNums.has(dayOfWeek) && !allStudiedDays.has(dateKey)) failedStudyDays++;
-        if (studyDayNums.has(dayOfWeek)) plannedStudyDays++;
+        if (studyDayNums.has(dayOfWeek)) {
+          plannedStudyDays++;
+          if (allStudiedDays.has(dateKey)) studiedPlannedDays++;
+          else failedStudyDays++;
+        }
       }
       averageStudyTimePerPlannedDay = plannedStudyDays > 0 ? totalStudyTime / plannedStudyDays : 0;
-      studyConsistencyPercentage = plannedStudyDays > 0 ? (allStudiedDays.size / plannedStudyDays) * 100 : 100;
+      studyConsistencyPercentage = plannedStudyDays > 0 ? (studiedPlannedDays / plannedStudyDays) * 100 : 100;
     }
   }
 
@@ -793,10 +796,12 @@ const calculateStats = async (
     dailySubjectStudyTime,
     totalStudyTime,
     uniqueStudyDays: uniqueDays.size,
+    studiedPlannedDays,
+    extraStudyDays: Math.max(0, uniqueDays.size - studiedPlannedDays),
     plannedStudyDays,
     averageStudyTimePerPlannedDay,
     totalPagesRead,
-    pagesPerHour: totalStudyTime > 0 ? (totalPagesRead / (totalStudyTime / 3600000)) : 0,
+    pagesPerHour: effectiveReadingTime > 0 ? (totalPagesRead / (effectiveReadingTime / 3600000)) : 0,
     totalVideoTime,
     totalDaysSinceFirstRecord,
     failedStudyDays,
@@ -1071,6 +1076,8 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   const [stats, setStats] = useState<Stats>({
     averageStudyTimePerPlannedDay: 0,
     plannedStudyDays: 0,
+    studiedPlannedDays: 0,
+    extraStudyDays: 0,
     totalCorrectQuestions: 0,
     totalQuestions: 0,
     studyTotalCorrectQuestions: 0,

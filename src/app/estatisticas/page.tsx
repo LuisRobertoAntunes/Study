@@ -491,12 +491,17 @@ if (!isMounted) {
   <div className="mt-2 space-y-2 text-sm">
     <div className="flex items-center justify-center gap-2 text-green-500 font-medium">
       <span>✓</span>
-      <span>{stats.uniqueStudyDays} dias estudados</span>
+      <span>{stats.studiedPlannedDays} dias planejados cumpridos</span>
     </div>
 
     <div className="flex items-center justify-center gap-2 text-red-500 font-medium">
       <span>✗</span>
-      <span>{stats.failedStudyDays} dias falhos</span>
+      <span>{stats.failedStudyDays} {stats.failedStudyDays === 1 ? 'dia planejado falho' : 'dias planejados falhos'}</span>
+    </div>
+
+    <div className="flex items-center justify-center gap-2 text-blue-500 font-medium">
+      <span>+</span>
+      <span>{stats.extraStudyDays === 1 ? '1 dia de estudo extra' : `${stats.extraStudyDays} dias de estudos extras`}</span>
     </div>
 
     <div className="pt-3 border-t border-gray-200 dark:border-gray-700 text-yellow-500 font-medium">
