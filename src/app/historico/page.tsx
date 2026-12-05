@@ -376,7 +376,8 @@ const HistoricoPage = () => {
                       <tr>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Matéria / Tópico</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Tempo</th>
-                        <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Questões</th>
+                        <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Questões</th>
+                        <th className="px-6 py-3 text-center text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Desempenho</th>
                         <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Categoria</th>
                         <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 dark:text-gray-300 uppercase tracking-wider">Ações</th>
                       </tr>
@@ -395,8 +396,22 @@ const HistoricoPage = () => {
                             )}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-300">{formatTime(record.studyTime)}</td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-300">
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-800 dark:text-gray-300">
                             <span className="text-green-600 font-semibold">{record.questions?.correct || 0}</span> / <span className="text-red-600 font-semibold">{(record.questions?.total || 0) - (record.questions?.correct || 0)}</span>
+                          </td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm">
+                            {(() => {
+                              const correct = Number(record.questions?.correct) || 0;
+                              const total = Number(record.questions?.total) || 0;
+                              if (total === 0) return <span className="font-semibold text-gray-400 dark:text-gray-500">-</span>;
+                              const performance = (correct / total) * 100;
+                              const performanceColor = performance <= 49
+                                ? 'text-red-600 dark:text-red-400'
+                                : performance <= 69
+                                  ? 'text-yellow-600 dark:text-yellow-400'
+                                  : 'text-green-600 dark:text-green-400';
+                              return <span className={`font-bold ${performanceColor}`}>{Math.round(performance)}%</span>;
+                            })()}
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap">
                              <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${record.category === 'teoria' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' : record.category === 'revisao' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200' : 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'}`}>

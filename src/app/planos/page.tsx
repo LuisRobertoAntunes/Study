@@ -7,7 +7,7 @@ import { createPlanFile } from '../actions'; // Keep this import for modals
 import Link from 'next/link';
 import Image from 'next/image';
 import CreatePlanModal from '../../components/CreatePlanModal';
-import { FaPlusCircle, FaFileAlt, FaTrash, FaExchangeAlt } from 'react-icons/fa';
+import { FaFileAlt, FaTrash, FaExchangeAlt } from 'react-icons/fa';
 import { useNotification } from '../../context/NotificationContext';
 import ConfirmationModal from '../../components/ConfirmationModal';
 import ImportGuideForm from '../../components/ImportGuideForm';
@@ -168,22 +168,12 @@ export default function Planos() {
         <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12">
           <div className="w-full">
             <div className="mb-6">
-              <header className="flex justify-between items-center pt-4">
+              <header className="flex items-center pt-4">
                 <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Meus Planos de Estudo</h1>
-                <div className="flex items-center space-x-4">
-                  <button
-                    onClick={() => setIsModalOpen(true)}
-                    className="flex items-center px-4 py-2 bg-gold-500 text-white rounded-full shadow-lg hover:bg-gold-600 transition-all duration-300 text-base font-semibold"
-                    title="Criar Novo Plano"
-                  >
-                    <FaPlusCircle className="mr-2 text-lg" />
-                    Criar Novo Plano
-                  </button>
-                </div>
               </header>
               <hr className="mt-2 mb-6 border-gray-300 dark:border-gray-700" />
             </div>
-            <ImportGuideForm />
+            <ImportGuideForm onCreatePlan={() => setIsModalOpen(true)} />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {plansToDisplay.map((plan) => (
                 <div key={plan.fileName} className="relative bg-white dark:bg-gray-800 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col items-center text-center p-6 group">
