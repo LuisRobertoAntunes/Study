@@ -5,8 +5,6 @@ import { useData } from '../../context/DataContext';
 import { 
   BsPlusCircleFill, 
   BsFunnel, 
-  BsArrowUp, 
-  BsArrowDown, 
   BsChevronDown, 
   BsChevronRight, 
   BsGraphUp, 
@@ -85,7 +83,7 @@ export default function Estatisticas() {
   const [chartJsLoaded, setChartJsLoaded] = React.useState(false);
   const [editingRecord, setEditingRecord] = React.useState<StudyRecord | null>(null);
   const [showStopwatchModal, setShowStopwatchModal] = React.useState(false);
-  const [allTopicsExpanded, setAllTopicsExpanded] = React.useState(true);
+  const [allTopicsExpanded, setAllTopicsExpanded] = React.useState(false);
   const [subjectSortOrder, setSubjectSortOrder] = React.useState('desc');
   const [activeTab, setActiveTab] = React.useState<'geral' | 'desempenho' | 'evolucao'>('geral');
   const [isDarkMode, setIsDarkMode] = React.useState(false);
@@ -288,7 +286,6 @@ const sortedDailyStudy = React.useMemo(() => {
 
     const indentation = level * 24;
     const isGrouping = node.is_grouping_topic;
-    
 
     return (
       <>
@@ -296,7 +293,7 @@ const sortedDailyStudy = React.useMemo(() => {
           <td style={{ paddingLeft: `${indentation + 16}px` }} className="px-4 py-3 text-sm font-medium break-words border-r border-gray-200 dark:border-gray-700">
             <div className="flex items-center">
               {hasChildren && (
-                <button onClick={() => setIsExpanded(!isExpanded)} className="mr-2 text-gray-500 dark:text-gray-400 focus:outline-none p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
+                <button type="button" aria-expanded={isExpanded} onClick={() => setIsExpanded(!isExpanded)} className="mr-2 text-gray-500 dark:text-gray-400 focus:outline-none p-1 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
                   {isExpanded ? <BsChevronDown /> : <BsChevronRight />}
                 </button>
               )}
@@ -314,14 +311,8 @@ const sortedDailyStudy = React.useMemo(() => {
             </span>
           </td>
         </tr>
-        {hasChildren && isExpanded && node.children.map((child, index) => (
-          <HierarchicalPerformanceRow
-            key={child.id || index}
-            node={child}
-            level={level + 1}
-            getPerformancePillColor={getPerformancePillColor}
-            allTopicsExpanded={allTopicsExpanded}
-          />
+        {hasChildren && isExpanded && node.children?.map((child, index) => (
+          <HierarchicalPerformanceRow key={child.id || index} node={child} level={level + 1} getPerformancePillColor={getPerformancePillColor} allTopicsExpanded={allTopicsExpanded} />
         ))}
       </>
     );
@@ -632,173 +623,123 @@ return [
         )}
 
         {activeTab === 'desempenho' && (
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md h-[500px] flex flex-col">
-                <div className="flex justify-between items-center mb-4">
-                  <h2 className="text-xl font-bold">Tempo de Estudo por Matéria</h2>
-                  <div className="flex space-x-2">
-                    <button onClick={() => setSubjectSortOrder('desc')} className={`p-1.5 rounded-md ${subjectSortOrder === 'desc' ? 'bg-gold-500 text-white' : 'bg-gray-200 dark:bg-gray-700'}`}><BsArrowDown /></button>
-                    <button onClick={() => setSubjectSortOrder('asc')} className={`p-1.5 rounded-md ${subjectSortOrder === 'asc' ? 'bg-gold-500 text-white' : 'bg-gray-200 dark:bg-gray-700'}`}><BsArrowUp /></button>
+          <div className="space-y-5 sm:space-y-6">
+            {(() => {
+              const totalQuestions = stats.totalQuestions || 0;
+              const correctQuestions = stats.totalCorrectQuestions || 0;
+              const incorrectQuestions = Math.max(0, totalQuestions - correctQuestions);
+              const accuracy = totalQuestions > 0 ? (correctQuestions / totalQuestions) * 100 : 0;
+              const subjectPerformance = Object.entries(stats.subjectPerformance ?? {}).sort(([, a], [, b]) => b.correctPercentage - a.correctPercentage);
+              const maxHours = Math.max(...sortedSubjectHours.map(([, hours]) => hours), 0);
+
+              return (
+                <>
+                  <section aria-label="Resumo do desempenho" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                    {[
+                      { label: 'Questões resolvidas', value: totalQuestions.toLocaleString('pt-BR'), color: 'text-blue-600 dark:text-blue-400' },
+                      { label: 'Acertos', value: correctQuestions.toLocaleString('pt-BR'), color: 'text-green-600 dark:text-green-400' },
+                      { label: 'Erros', value: incorrectQuestions.toLocaleString('pt-BR'), color: 'text-red-600 dark:text-red-400' },
+                      { label: 'Taxa de acerto', value: `${accuracy.toFixed(1)}%`, color: 'text-gold-600 dark:text-gold-400' },
+                    ].map(metric => (
+                      <div key={metric.label} className="min-w-0 rounded-xl border border-gray-200 bg-white p-3 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-4">
+                        <p className="text-[11px] font-semibold leading-snug text-gray-600 dark:text-gray-300 sm:text-sm">{metric.label}</p>
+                        <p className={`mt-1 break-words text-xl font-bold tabular-nums sm:text-2xl ${metric.color}`}>{metric.value}</p>
+                      </div>
+                    ))}
+                  </section>
+
+                  <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
+                    <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
+                      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 sm:text-xl">Tempo por matéria</h2>
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="Ordenar matérias">
+                          <button type="button" aria-pressed={subjectSortOrder === 'desc'} onClick={() => setSubjectSortOrder('desc')} className={`rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-500 ${subjectSortOrder === 'desc' ? 'border-gold-600 bg-gold-500 text-white' : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-200'}`}>Mais horas</button>
+                          <button type="button" aria-pressed={subjectSortOrder === 'asc'} onClick={() => setSubjectSortOrder('asc')} className={`rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-500 ${subjectSortOrder === 'asc' ? 'border-gold-600 bg-gold-500 text-white' : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-200'}`}>Menos horas</button>
+                          <button type="button" aria-pressed={subjectSortOrder === 'name'} onClick={() => setSubjectSortOrder('name')} className={`rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-500 ${subjectSortOrder === 'name' ? 'border-gold-600 bg-gold-500 text-white' : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-200'}`}>A–Z</button>
+                        </div>
+                      </div>
+                      {sortedSubjectHours.length ? (
+                        <ul className="space-y-4" aria-label="Horas de estudo por matéria">
+                          {sortedSubjectHours.map(([subject, hours]) => (
+                            <li key={subject} className="min-w-0">
+                              <div className="mb-1.5 flex min-w-0 items-baseline justify-between gap-3">
+                                <span className="min-w-0 break-words text-sm font-semibold leading-snug text-gray-800 dark:text-gray-100">{subject}</span>
+                                <span className="shrink-0 text-sm font-bold tabular-nums text-gray-700 dark:text-gray-200">{hours.toFixed(1)} h</span>
+                              </div>
+                              <div className="h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700" role="img" aria-label={`${subject}: ${hours.toFixed(1)} horas`}>
+                                <div className="h-full rounded-full bg-gold-500 transition-[width] duration-500" style={{ width: `${maxHours > 0 ? Math.max((hours / maxHours) * 100, 2) : 0}%` }} />
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-600 dark:bg-gray-900/50 dark:text-gray-300">Ainda não há horas de estudo por matéria.</p>}
+                    </section>
+
+                    <section className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6 min-h-[520px]">
+                      <h2 className="mb-5 text-lg font-bold text-gray-900 dark:text-gray-100 sm:text-xl">Horas por categoria</h2>
+                      <div className="relative min-h-[440px] flex-1 sm:min-h-[460px]"><CategoryHoursChart categoryStudyHours={stats.categoryStudyHours} /></div>
+                    </section>
                   </div>
-                </div>
-                <div className="flex-grow relative">
-  {chartJsLoaded && (
-    <Bar 
-      data={{
-        labels: sortedSubjectHours.map(([s]) => s),
-        datasets: [{ 
-          label: 'Horas', 
-          data: sortedSubjectHours.map(([, h]) => parseFloat(h.toFixed(2))), 
-          backgroundColor: '#1e40af',
-          borderRadius: 4
-        }]
-      }}
-      options={{ 
-        indexAxis: 'y', 
-        responsive: true, 
-        maintainAspectRatio: false, 
-        scales: { 
-          x: { 
-            ticks: { color: chartTextColor },
-            grid: { 
-              color: 'rgba(156, 163, 175, 0.15)', 
-            }
-          }, 
-          y: { 
-            ticks: {
-              color: chartTextColor,
-              // Trunca o nome da matéria manualmente (em vez de deixar o
-              // Chart.js cortar do jeito dele, que corta o INÍCIO do texto
-              // nesse tipo de gráfico horizontal). Assim, o começo do nome
-              // sempre fica visível e só o final é cortado, com "…".
-              callback: function(value: any) {
-                const label = this.getLabelForValue(value);
-                const maxLen = 22;
-                return label.length > maxLen ? `${label.slice(0, maxLen - 1)}…` : label;
-              },
-            },
-            grid: { display: false } 
-          } 
-        },
-        plugins: {
-          legend: { labels: { color: chartTextColor } },
-          tooltip: {
-            callbacks: {
-              label: (context) => {
-                const value = context.parsed.x;
-                return ` Horas: ${value.toFixed(2)}`;
-              }
-            }
-          }
-        }
-      }} 
-    />
-  )}
-</div>
-              </div>
-              <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md h-[500px] flex flex-col">
-                <h3 className="text-sm font-bold text-gray-400 uppercase mb-4 flex-shrink-0">Categorias x Horas de Estudo</h3>
-                <div className="flex-1 min-h-0 relative">
-                  <CategoryHoursChart categoryStudyHours={stats.categoryStudyHours} />
-                </div>
-              </div>
-            </div>
-            
-<div className="mt-6 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md min-h-[500px] flex flex-col">
-  <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100 mb-6">
-    Desempenho por Disciplina
-  </h2>
-  
-  <div className="flex-1 min-h-0 relative">
-    {chartJsLoaded && Object.keys(stats.subjectPerformance ?? {}).length === 0 ? (
-      <div className="flex items-center justify-center h-full text-gray-500 dark:text-gray-400">
-        Nenhum registro de desempenho por disciplina.
-      </div>
-    ) : (
-      chartJsLoaded && (
-        <Bar
-  data={{
-    labels: Object.keys(stats.subjectPerformance ?? {}).sort(),
-    datasets: [
-      {
-        label: 'Acertos (%)',
-        data: Object.keys(stats.subjectPerformance ?? {}).sort().map(s => 
-          parseFloat((stats.subjectPerformance[s].correctPercentage || 0).toFixed(2))
-        ),
-        backgroundColor: '#002BB9',
-        borderRadius: 4,
-      },
-      {
-        label: 'Erros (%)',
-        data: Object.keys(stats.subjectPerformance ?? {}).sort().map(s => 
-          parseFloat((stats.subjectPerformance[s].incorrectPercentage || 0).toFixed(2))
-        ),
-        backgroundColor: '#E40000', 
-        borderRadius: 4,
-      }
-    ]
-  }}
-  options={{
-    responsive: true,
-    maintainAspectRatio: false,
-    scales: {
-      x: {
-        ticks: { color: chartTextColor }, 
-        grid: { display: false }
-      },
-      y: {
-        min: 0,
-        max: 100,
-        ticks: { 
-          color: chartTextColor, 
-          callback: (val) => `${val}%` 
-        },
-        grid: { color: 'rgba(156, 163, 175, 0.15)' } 
-      }
-    },
-    plugins: {
-      legend: { 
-        position: 'bottom', 
-        labels: { 
-          color: chartTextColor, // Agora usa a variável de cor do tema
-          usePointStyle: true 
-        } 
-      }
-    }
-  }}
-/>
-      )
-    )}
-  </div>
-</div>
-            <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md overflow-x-auto">
-              <div className="flex justify-between items-center mb-6">
-                <h2 className="text-xl font-bold">Desempenho por Tópico</h2>
-                <button onClick={() => setAllTopicsExpanded(!allTopicsExpanded)} className="text-gold-500 font-semibold hover:underline">
-                  {allTopicsExpanded ? 'Recolher Tudo' : 'Expandir Tudo'}
-                </button>
-              </div>
-              <table className="w-full text-left border-collapse">
-                <thead className="bg-gray-50 dark:bg-gray-900">
-                  <tr>
-                    <th className="p-4 font-bold border-b dark:border-gray-700">Disciplina/Tópico</th>
-                    <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Acertos</th>
-                    <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Erros</th>
-                    <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Total</th>
-                    <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Desempenho</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
-                  {stats.topicPerformance.map((node, i) => (
-                    <HierarchicalPerformanceRow key={i} node={node} level={0} getPerformancePillColor={getPerformancePillColor} allTopicsExpanded={allTopicsExpanded} />
-                  ))}
-                </tbody>
-              </table>
-            </div>
+
+                  <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
+                    <div className="mb-5"><h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 sm:text-xl">Acertos por matéria</h2></div>
+                    {subjectPerformance.length ? (
+                      <ul className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Percentual de acertos e erros por matéria">
+                        {subjectPerformance.map(([subject, performance]) => {
+                          const correct = Math.max(0, Math.min(performance.correctPercentage || 0, 100));
+                          const incorrect = Math.max(0, Math.min(performance.incorrectPercentage || 0, 100));
+                          return (
+                            <li key={subject} className="min-w-0 rounded-lg bg-gray-50 p-3 dark:bg-gray-900/50 sm:p-4">
+                              <div className="mb-2 flex min-w-0 items-start justify-between gap-3">
+                                <span className="min-w-0 break-words text-sm font-semibold leading-snug text-gray-800 dark:text-gray-100">{subject}</span>
+                                <span className="shrink-0 text-sm font-bold tabular-nums text-green-700 dark:text-green-400">{correct.toFixed(1)}%</span>
+                              </div>
+                              <div className="flex h-3 overflow-hidden rounded-full bg-red-500" role="img" aria-label={`${subject}: ${correct.toFixed(1)} por cento de acertos, ${incorrect.toFixed(1)} por cento de erros`}>
+                                <div className="h-full bg-green-500" style={{ width: `${correct}%` }} />
+                              </div>
+                              <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
+                                <span><span className="font-semibold text-green-700 dark:text-green-400">{performance.correctQuestions}</span> acertos</span>
+                                <span><span className="font-semibold text-red-700 dark:text-red-400">{performance.incorrectQuestions}</span> erros</span>
+                                <span>{performance.totalQuestions} questões</span>
+                              </div>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    ) : <p className="rounded-lg bg-gray-50 p-4 text-sm text-gray-600 dark:bg-gray-900/50 dark:text-gray-300">Nenhum registro de desempenho por matéria.</p>}
+                  </section>
+
+                  <section className="min-w-0 overflow-x-auto rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
+                    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 sm:text-xl">Desempenho por tópico</h2>
+                      <button type="button" onClick={() => setAllTopicsExpanded(!allTopicsExpanded)} className="self-start text-sm font-semibold text-gold-600 hover:underline dark:text-gold-400">
+                        {allTopicsExpanded ? 'Recolher tudo' : 'Expandir tudo'}
+                      </button>
+                    </div>
+                    <table className="w-full min-w-[640px] border-collapse text-left">
+                      <thead className="bg-gray-50 dark:bg-gray-900">
+                        <tr>
+                          <th className="p-4 font-bold border-b dark:border-gray-700">Disciplina/Tópico</th>
+                          <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Acertos</th>
+                          <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Erros</th>
+                          <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Total</th>
+                          <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Desempenho</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                        {stats.topicPerformance?.length ? stats.topicPerformance.map((node, index) => (
+                          <HierarchicalPerformanceRow key={node.id || index} node={node} level={0} getPerformancePillColor={getPerformancePillColor} allTopicsExpanded={allTopicsExpanded} />
+                        )) : (
+                          <tr><td colSpan={5} className="p-6 text-center text-sm text-gray-500 dark:text-gray-400">Ainda não há dados de desempenho por tópico.</td></tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </section>
+                </>
+              );
+            })()}
           </div>
         )}
-
         {activeTab === 'evolucao' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 gap-6">

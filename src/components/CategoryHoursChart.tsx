@@ -91,10 +91,12 @@ const CategoryHoursChart: React.FC<CategoryHoursChartProps> = ({ categoryStudyHo
       borderColor: '#3b82f6', // gold-500
       pointBackgroundColor: '#3b82f6',
       pointBorderColor: '#ffffff',
-      pointHoverBackgroundColor: '#ffffff',
-      pointHoverBorderColor: '#3b82f6',
-      pointRadius: 3,
-      pointHoverRadius: 6,
+      pointHoverBackgroundColor: '#f59e0b',
+      pointHoverBorderColor: '#ffffff',
+      pointRadius: 4,
+      pointHoverRadius: 10,
+      pointHitRadius: 16,
+      pointHoverBorderWidth: 3,
       fill: true,
       borderWidth: 2,
     }],
@@ -103,6 +105,12 @@ const CategoryHoursChart: React.FC<CategoryHoursChartProps> = ({ categoryStudyHo
   const chartOptions = {
     responsive: true,
     maintainAspectRatio: false,
+    interaction: { mode: 'nearest' as const, intersect: true },
+    hover: { mode: 'nearest' as const, intersect: true, animationDuration: 220 },
+    animations: {
+      colors: { duration: 220 },
+      numbers: { duration: 280 },
+    },
     scales: {
       r: {
         angleLines: { display: true, color: gridColor, lineWidth: 1 },
@@ -131,14 +139,15 @@ const CategoryHoursChart: React.FC<CategoryHoursChartProps> = ({ categoryStudyHo
         titleFont: { size: 14, weight: 'bold' as const },
         bodyFont: { size: 12 },
         callbacks: {
-          label: (context: any) => formatTimeLabel(realValues[context.dataIndex] ?? 0),
+          title: () => 'Horas por categoria',
+          label: (context: any) => `${context.label}: ${formatTimeLabel(realValues[context.dataIndex] ?? 0)}`,
         },
       },
       datalabels: {
         display: (context: any) => (realValues[context.dataIndex] ?? 0) > 0,
         formatter: (_value: number, context: any) => formatTimeLabel(realValues[context.dataIndex] ?? 0),
         color: '#ffffff',
-        backgroundColor: '#3b82f6', // gold-500
+        backgroundColor: (context: any) => context.active ? '#b7791f' : '#3b82f6',
         borderRadius: 4,
         padding: { top: 3, bottom: 3, left: 6, right: 6 },
         font: {
