@@ -1638,8 +1638,10 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       topicsBySubject.get(topic.subjectId)!.push(topic);
     }
 
-    // Cria uma fila de matérias para fazer o round-robin
-    const subjectQueue = Array.from(topicsBySubject.keys());
+    // Mantém a ordem definida pelo usuário no card de matérias selecionadas.
+    const subjectQueue = allSelectedSubjects
+      .map(subject => String(subject.id))
+      .filter(subjectId => topicsBySubject.has(subjectId));
 
     const cycle: StudySession[] = [];
     let remainingMinutes = totalMinutes;

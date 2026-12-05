@@ -1,10 +1,13 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
+import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { useData } from '../context/DataContext';
 import { PlanData, updateAllTopicWeightsAction, renameSubjectAction } from '../app/actions';
 import { useNotification } from '../context/NotificationContext';
-import { FaMagic, FaTools, FaSearch, FaTimes, FaStar, FaClock, FaCalendarAlt, FaHourglassHalf, FaQuestionCircle, FaCheckCircle, FaCopy, FaHandSparkles } from 'react-icons/fa';
+import { FaMagic, FaTools, FaSearch, FaTimes, FaStar, FaClock, FaCalendarAlt, FaHourglassHalf, FaQuestionCircle, FaCheckCircle, FaCopy, FaHandSparkles, FaGripVertical } from 'react-icons/fa';
 import TopicWeightsModal from './TopicWeightsModal';
 import { buildManualCycleSnapshot } from '../lib/cyclePlanning';
 
@@ -51,6 +54,64 @@ interface CycleCreationModalProps {
   };
 }
 
+interface SortableSubjectRowProps {
+  subjectId: string;
+  subjectName: string;
+  index: number;
+  isDragged: boolean;
+  onRemove: () => void;
+}
+
+const SortableSubjectRow: React.FC<SortableSubjectRowProps> = ({ subjectId, subjectName, index, isDragged, onRemove }) => {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: subjectId });
+
+  return (
+    <div
+      ref={setNodeRef}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition: transition || 'transform 250ms cubic-bezier(0.2, 0.8, 0.2, 1)',
+      }}
+      className={`bg-white dark:bg-gray-800 p-4 rounded-lg shadow-sm flex justify-between items-center ${isDragging || isDragged ? 'relative z-10 ring-2 ring-gold-400 opacity-90 scale-[1.02] shadow-lg' : ''}`}
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        <button
+          ref={setActivatorNodeRef}
+          type="button"
+          {...attributes}
+          {...listeners}
+          aria-label={`Arraste para reordenar ${subjectName}`}
+          title="Arraste para reordenar"
+          className="cursor-grab touch-none rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gold-600 active:cursor-grabbing dark:hover:bg-gray-700 dark:hover:text-gold-400"
+        >
+          <FaGripVertical aria-hidden="true" />
+        </button>
+        <span className="shrink-0 text-sm font-semibold text-gray-500 dark:text-gray-400">{index + 1}.</span>
+        <span className="truncate text-lg font-semibold text-gray-800 dark:text-gray-100">{subjectName}</span>
+      </div>
+      <div className="ml-2 flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          onClick={onRemove}
+          aria-label={`Remover ${subjectName}`}
+          title="Remover matéria"
+          className="rounded p-1 text-red-500 hover:bg-red-50 hover:text-red-700 dark:text-red-400 dark:hover:bg-gray-700 dark:hover:text-red-300"
+        >
+          <FaTimes aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+};
+
 const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose, isEditing = false, initialData }) => {
   const { 
     generateStudyCycle, 
@@ -88,6 +149,11 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
   const bancaTopicWeights = useMemo(() => currentPlan?.bancaTopicWeights || null, [currentPlan]);
 
   const [selectedSubjectIds, setSelectedSubjectIds] = useState<string[]>([]);
+  const [draggedSubjectId, setDraggedSubjectId] = useState<string | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
   const [subjectSettings, setSubjectSettings] = useState<SubjectSettings>({});
   const [studyHours, setStudyHours] = useState('40');
   const [studyDays, setStudyDays] = useState<string[]>(['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta']);
@@ -188,6 +254,17 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
     );
   };
 
+  const handleSubjectDragEnd = ({ active, over }: DragEndEvent) => {
+    setDraggedSubjectId(null);
+    if (!over || active.id === over.id) return;
+    setSelectedSubjectIds(items => {
+      const fromIndex = items.indexOf(String(active.id));
+      const toIndex = items.indexOf(String(over.id));
+      if (fromIndex < 0 || toIndex < 0) return items;
+      return arrayMove(items, fromIndex, toIndex);
+    });
+  };
+
   const handleSettingChange = (subjectId: string, type: 'importance' | 'knowledge', value: number) => {
     setSubjectSettings(prev => ({ ...prev, [subjectId]: { ...prev[subjectId], [type]: value } }));
   };
@@ -228,7 +305,10 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
   const handleGenerateCycle = () => {
     if (!validateNumericalInputs()) return;
 
-    const selectedSubjectsData = subjects.filter(s => selectedSubjectIds.includes(s.id));
+    const selectedSubjectsData = selectedSubjectIds.flatMap(subjectId => {
+      const subject = subjectMap.get(subjectId);
+      return subject ? [subject] : [];
+    });
 
     const generated = generateStudyCycle({
       studyHours: parseInt(studyHours),
@@ -515,27 +595,40 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                 </div>
               </div>
               <div className="flex flex-col bg-gray-50 dark:bg-gray-700 p-4 rounded-lg">
-                <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">Matérias Selecionadas ({selectedSubjectIds.length})</h3>
-                <div className="space-y-2 overflow-y-auto" style={{ maxHeight: '340px' }}>
-                  {selectedSubjectIds.length > 0 ? (
-                    selectedSubjectIds.map(subjectId => {
-                      const subject = subjectMap.get(subjectId);
-                      if (!subject) return null;
-                      return (
-                        <div key={subjectId} className="bg-white dark:bg-gray-800 p-3 rounded-lg shadow-sm flex justify-between items-center">
-                          <span className="font-semibold text-gray-800 dark:text-gray-100">{subject.subject}</span>
-                          <button onClick={() => handleSubjectSelect(subjectId)} className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-500">
-                            <FaTimes />
-                          </button>
+                <h3 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-1">Matérias Selecionadas ({selectedSubjectIds.length})</h3>
+                <p className="mb-4 text-sm text-gray-500 dark:text-gray-400">Arraste pelo ícone para definir a ordem do ciclo.</p>
+                <DndContext
+                  sensors={sensors}
+                  collisionDetection={closestCenter}
+                  onDragStart={({ active }) => setDraggedSubjectId(String(active.id))}
+                  onDragEnd={handleSubjectDragEnd}
+                  onDragCancel={() => setDraggedSubjectId(null)}
+                >
+                  <SortableContext items={selectedSubjectIds} strategy={verticalListSortingStrategy}>
+                    <div className="space-y-2 overflow-y-auto" style={{ maxHeight: '340px' }}>
+                      {selectedSubjectIds.length > 0 ? (
+                        selectedSubjectIds.map((subjectId, index) => {
+                          const subject = subjectMap.get(subjectId);
+                          if (!subject) return null;
+                          return (
+                            <SortableSubjectRow
+                              key={subjectId}
+                              subjectId={subjectId}
+                              subjectName={subject.subject}
+                              index={index}
+                              isDragged={draggedSubjectId === subjectId}
+                              onRemove={() => handleSubjectSelect(subjectId)}
+                            />
+                          );
+                        })
+                      ) : (
+                        <div className="text-center text-gray-500 dark:text-gray-400 pt-16">
+                          <p>Nenhuma matéria selecionada ainda.</p>
                         </div>
-                      );
-                    })
-                  ) : (
-                    <div className="text-center text-gray-500 dark:text-gray-400 pt-16">
-                      <p>Nenhuma matéria selecionada ainda.</p>
+                      )}
                     </div>
-                  )}
-                </div>
+                  </SortableContext>
+                </DndContext>
               </div>
             </div>
             <div className="flex justify-between mt-8">
