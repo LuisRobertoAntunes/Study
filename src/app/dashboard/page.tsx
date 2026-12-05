@@ -339,7 +339,7 @@ export default function DashboardPage() {
 
         {/* Card: Desempenho */}
         <div className="relative bg-blue-500 shadow-lg rounded-xl p-6 flex items-center justify-center gap-4 transition-all duration-300 hover:shadow-xl hover:scale-105 overflow-hidden group">
-  <span className="absolute top-0 left-[-100%] w-full h-full bg-gradient-to-r from-transparent via-gold-300 to-transparent opacity-80 transform -skew-x-30 transition-all duration-700 ease-in-out group-hover:left-[100%]"></span>
+  <span className="absolute top-0 left-[-100%] w-full h-full bg-gradient-to-r from-transparent via-gold-300 to-transparent opacity-25 transform -skew-x-30 transition-all duration-700 ease-in-out group-hover:left-[100%]"></span>
 <div className="relative bg-white dark:bg-gray-700 p-4 rounded-full shadow-md dark:shadow-lg">
             <FaBullseye className="text-3xl text-gold-500" />
           </div>
@@ -409,7 +409,7 @@ export default function DashboardPage() {
                   const barColor = getBarColor(performancePercentage);
 
                   return (
-                    <tr key={index} className="hover:bg-gray-50 transition-colors duration-200">
+                    <tr key={index} className="hover:bg-gray-50/60 dark:hover:bg-gray-700/40 transition-colors duration-200">
                       <td className="py-4 px-4 whitespace-nowrap max-w-sm">
                         <span className="block overflow-hidden text-ellipsis font-medium text-gray-800 dark:text-gray-200">{subjectName}</span>
                       </td>

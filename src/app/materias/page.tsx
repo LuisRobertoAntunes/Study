@@ -180,7 +180,7 @@ export default function MateriasPage() {
                 <div 
                   className={`absolute inset-0 flex flex-row items-center justify-center gap-4 transition-all duration-300 ease-in-out 
                     ${hoveredSubject === subject.name ? 'opacity-100' : 'opacity-0'}`}
-                  style={{ backgroundColor: `${subject.color}E6` }} // Usar a cor da disciplina com 90% de opacidade
+                  style={{ backgroundColor: `${subject.color}80` }} // Overlay com ~50% de opacidade para preservar a leitura do cartão.
                 >
                   <button
                     onClick={() => router.push(`/materias/${encodeURIComponent(subject.name)}`)}
