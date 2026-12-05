@@ -89,9 +89,9 @@ const Sidebar = () => {
         </nav>
       </div>
       <div className="p-4 border-t border-gold-400 dark:border-gray-700">
-        <div className="flex items-center justify-between space-x-2">
+        <div className="flex min-w-0 items-center gap-2">
           <ThemeToggleButton />
-          <div className="flex-grow">
+          <div className="min-w-0 flex-1">
             <PlanSelector />
           </div>
         </div>

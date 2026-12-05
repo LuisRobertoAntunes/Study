@@ -40,13 +40,14 @@ export default function PlanSelector() {
   };
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative w-full min-w-0" ref={dropdownRef}>
       <button
         type="button"
         onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-                className="bg-white dark:bg-gray-800 border border-gold-500 dark:border-gold-600 rounded-full py-2 px-4 text-gold-500 dark:text-gold-400 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors shadow-md text-base font-medium appearance-none pr-8 w-full flex justify-between items-center"
+        title={selectedDataFile ? selectedDataFile.replace('.json', '') : 'Selecione o Plano'}
+        className="flex w-full min-w-0 items-center overflow-hidden rounded-full border border-gold-500 bg-white py-2 pl-4 pr-8 text-base font-medium text-gold-500 shadow-md transition-colors hover:bg-gray-50 dark:border-gold-600 dark:bg-gray-800 dark:text-gold-400 dark:hover:bg-gray-700"
       >
-        <span className="block truncate">
+        <span className="block min-w-0 flex-1 truncate text-left">
           {selectedDataFile ? selectedDataFile.replace('.json', '').toUpperCase() : 'Selecione o Plano'}
         </span>
         <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
@@ -56,7 +57,7 @@ export default function PlanSelector() {
         </span>
       </button>
       {isDropdownOpen && (
-        <div className="absolute z-20 bottom-full mb-2 w-full bg-white dark:bg-gray-800 shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
+        <div className="absolute bottom-full z-20 mb-2 max-h-60 w-full min-w-0 max-w-full overflow-auto rounded-md bg-white py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none dark:bg-gray-800 sm:text-sm">
           {availablePlans.map((plan) => (
             <div
               key={plan}
@@ -66,7 +67,7 @@ export default function PlanSelector() {
               }}
               className="text-gray-900 dark:text-gray-100 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:hover:bg-gray-700 flex items-center justify-between"
             >
-              <span className="block whitespace-normal">
+              <span className="block min-w-0 whitespace-normal break-words">
                 {plan.replace('.json', '').toUpperCase()}
                 {plan === selectedDataFile && <span className="ml-2 text-gold-500 dark:text-gold-400 font-semibold">(Ativo)</span>}
               </span>
