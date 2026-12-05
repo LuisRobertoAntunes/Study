@@ -20,7 +20,7 @@ export default function ClientLayoutWrapper({
 
   useEffect(() => {
     // Define public paths that don't require authentication
-    const publicPaths = ['/login', '/register', '/auth/callback'];
+    const publicPaths = ['/login', '/register', '/auth/callback', '/auth/desktop-callback'];
 
     // If not loading and not authenticated, and not on a public path, redirect to login
     if (status === 'unauthenticated' && !publicPaths.includes(pathname)) {
@@ -41,7 +41,7 @@ export default function ClientLayoutWrapper({
   }
 
   // Only render children if authenticated or on a public path
-  if (status === 'authenticated' || ['/login', '/register', '/auth/callback'].includes(pathname)) {
+  if (status === 'authenticated' || ['/login', '/register', '/auth/callback', '/auth/desktop-callback'].includes(pathname)) {
     return (
       <>
         {children}

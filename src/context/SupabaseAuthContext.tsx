@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { signIn as nextAuthSignIn, signOut as nextAuthSignOut, useSession } from 'next-auth/react';
-import { getSupabaseClient, isSupabaseConfigured, SUPABASE_PC_REDIRECT } from '@/lib/supabase/client';
+import { getSupabaseClient, isSupabaseConfigured, SUPABASE_PC_BROWSER_CALLBACK, SUPABASE_PC_REDIRECT } from '@/lib/supabase/client';
 
 interface SupabaseAuthContextValue {
   configured: boolean;
@@ -104,7 +104,9 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
       removeElectronListener = window.electronAPI.onSupabaseAuthUrl((url) => {
         if (!url.startsWith(SUPABASE_PC_REDIRECT)) return;
         void completeOAuthCallback(url).then(() => {
-          if (active) window.location.replace('/dashboard');
+          if (active) {
+            window.location.replace('/dashboard');
+          }
         }).catch((error: unknown) => {
           if (active) setAuthError(error instanceof Error ? error.message : 'Não foi possível concluir o login Google.');
         });
@@ -138,7 +140,7 @@ export function SupabaseAuthProvider({ children }: { children: React.ReactNode }
     if (!client) throw new Error('A integração Supabase não está configurada neste build.');
     const isElectron = typeof window !== 'undefined' && typeof window.electronAPI?.openSupabaseAuthUrl === 'function';
     const redirectTo = isElectron
-      ? SUPABASE_PC_REDIRECT
+      ? SUPABASE_PC_BROWSER_CALLBACK
       : `${window.location.origin}/auth/callback`;
     const { data, error } = await client.auth.signInWithOAuth({
       provider: 'google',

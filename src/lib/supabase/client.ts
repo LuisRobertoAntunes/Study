@@ -11,6 +11,7 @@ const publishableKey = (
 export const isSupabaseConfigured = Boolean(supabaseUrl && publishableKey);
 // Reutiliza o mesmo deep link autenticado pelo app mobile, sem exigir outro redirect no projeto.
 export const SUPABASE_PC_REDIRECT = 'com.study.app://auth/callback';
+export const SUPABASE_PC_BROWSER_CALLBACK = 'https://study-page.vercel.app/auth/desktop-callback';
 
 let supabaseClient: SupabaseClient | null = null;
 
