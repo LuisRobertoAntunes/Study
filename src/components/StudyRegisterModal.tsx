@@ -217,6 +217,7 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
     setIsReviewSchedulingEnabled(false);
     setReviewPeriods([]);
     setSelectedDate(getLocalYYYYMMDD());
+    setManualDateInput('');
     setQuestions([{ correct: 0, incorrect: 0 }]);
     setPages([{ start: 0, end: 0 }]);
     setVideos([{ title: '', start: '00:00:00', end: '00:00:00' }]);
@@ -271,6 +272,7 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
         setIsReviewSchedulingEnabled(!!initialRecord.reviewPeriods?.length);
         setReviewPeriods(initialRecord.reviewPeriods ?? []);
         setSelectedDate(initialRecord.date || getLocalYYYYMMDD());
+        setManualDateInput(initialRecord.date ? formatDateOnlyBR(initialRecord.date) : '');
         const today = getLocalYYYYMMDD();
         const yesterday = addDaysToDateOnly(today, -1);
         setShowDatePicker(Boolean(initialRecord.date && initialRecord.date !== today && initialRecord.date !== yesterday));
