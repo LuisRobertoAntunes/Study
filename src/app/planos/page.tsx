@@ -43,6 +43,34 @@ interface PlanInfo {
   banca?: string;
 }
 
+const PlanIcon = ({ src, name }: { src: string; name: string }) => {
+  const [hasError, setHasError] = useState(false);
+  const [useOriginalUrl, setUseOriginalUrl] = useState(false);
+
+  return (
+    <div className="relative w-24 h-24 mb-4 rounded-full overflow-hidden border-4 border-gold-500 shadow-md mx-auto">
+      {hasError ? (
+        <div className="w-full h-full flex items-center justify-center bg-gray-200 dark:bg-gray-700 text-gray-500 dark:text-gray-400" aria-label={`Ícone indisponível para ${name}`}>
+          <FaFileAlt size={48} />
+        </div>
+      ) : (
+        <Image
+          src={src}
+          alt={`Ícone do plano ${name}`}
+          fill
+          sizes="96px"
+          className="object-cover"
+          unoptimized={useOriginalUrl || src.startsWith('data:')}
+          onError={() => {
+            if (!useOriginalUrl && !src.startsWith('data:')) setUseOriginalUrl(true);
+            else setHasError(true);
+          }}
+        />
+      )}
+    </div>
+  );
+};
+
 export default function Planos() {
   const { data: session, status } = useSession();
   const { deletePlan, availablePlans, studyPlans, loading: dataContextLoading, refreshPlans } = useData(); // Get data from context
@@ -179,13 +207,7 @@ export default function Planos() {
                 <div key={plan.fileName} className="relative bg-white dark:bg-gray-800 rounded-lg shadow-lg hover:shadow-xl transition-shadow duration-300 flex flex-col items-center text-center p-6 group">
                   <Link href={`/planos/${plan.fileName}`} className="w-full h-full">
                     {plan.iconUrl ? (
-                      <div className="relative w-24 h-24 mb-4 rounded-full overflow-hidden border-4 border-gold-500 shadow-md mx-auto">
-                        {plan.iconUrl.startsWith('data:') ? (
-                          <img src={plan.iconUrl} alt={`Ícone do plano ${plan.name}`} className="w-full h-full object-cover" />
-                        ) : (
-                          <Image src={plan.iconUrl} alt={`Ícone do plano ${plan.name}`} layout="fill" objectFit="cover" />
-                        )}
-                      </div>
+                      <PlanIcon key={`${plan.fileName}:${plan.iconUrl}`} src={plan.iconUrl} name={plan.name} />
                     ) : (
                       <div className="w-24 h-24 mb-4 flex items-center justify-center bg-gray-200 dark:bg-gray-700 rounded-full text-gray-500 dark:text-gray-400 mx-auto">
                         <FaFileAlt size={48} />
