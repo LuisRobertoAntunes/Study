@@ -9,6 +9,7 @@ import AddReviewModal from './AddReviewModal';
 import AddSubjectModal from './AddSubjectModal';
 import { FaInfoCircle } from 'react-icons/fa';
 import { addDaysToDateOnly, formatDateOnlyBR, formatLocalDate, parseBrazilianDate } from '../lib/dateUtils';
+import { shouldBlockStudyRecordDate } from '../lib/studyCycleProgress';
 
 // --- INTERFACES HIERÁRQUICAS ATUALIZADAS ---
 interface Topic extends EditalTopic {}
@@ -340,10 +341,10 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
       return;
     }
 
-    if (countInPlanning && cycleGenerationTimestamp) {
+    if (cycleGenerationTimestamp) {
       const cycleCreationDate = formatLocalDate(new Date(cycleGenerationTimestamp));
 
-      if (dateToSave < cycleCreationDate) {
+      if (shouldBlockStudyRecordDate(dateToSave, cycleCreationDate, countInPlanning, Boolean(initialRecord))) {
         showNotification(`A data do estudo (${formatDateOnlyBR(dateToSave)}) é anterior à criação do planejamento (${formatDateOnlyBR(cycleCreationDate)}).`, 'error');
         return;
       }

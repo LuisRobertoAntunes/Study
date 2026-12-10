@@ -15,6 +15,7 @@ import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrate
 import { CSS } from '@dnd-kit/utilities';
 import { arrayMove } from '@dnd-kit/sortable';
 import { formatLocalDate } from '../../lib/dateUtils';
+import { splitRoundedMinutes } from '../../lib/studyCycleProgress';
 
 // Interfaces
 interface Subject {
@@ -54,11 +55,10 @@ const DonutChart = ({ cycle, size = 300, remainingMinutes, hoveredSession, setHo
   const progressCircumference = 2 * Math.PI * progressRingRadius;
 
   const formatMinutesToHoursMinutes = (minutes: number) => {
-  if (minutes <= 0) return '0h00min';
-    const h = Math.floor(minutes / 60);
-    const m = Math.round(minutes % 60);
-  return `${h}h${String(m).padStart(2, '0')}min`;
-};
+    if (minutes <= 0) return '0h00min';
+    const { hours, minutes: roundedMinutes } = splitRoundedMinutes(minutes);
+    return `${hours}h${String(roundedMinutes).padStart(2, '0')}min`;
+  };
 
   const segments = useMemo(() => {
     if (!cycle || cycle.length === 0) return [];
@@ -393,9 +393,8 @@ export default function Planejamento() {
 
   const formatMinutesToHoursMinutes = (minutes: number) => {
     if (minutes === 0) return '0min';
-    const h = Math.floor(minutes / 60);
-    const m = Math.round(minutes % 60);
-    return `${h}h${String(m).padStart(2, '0')}min`;
+    const { hours, minutes: roundedMinutes } = splitRoundedMinutes(minutes);
+    return `${hours}h${String(roundedMinutes).padStart(2, '0')}min`;
   };
 
   const generateCycle = () => {

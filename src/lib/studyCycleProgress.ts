@@ -12,6 +12,24 @@ export interface CycleProgressRecord {
   date?: string;
 }
 
+/** Novos registros do planejamento não podem anteceder sua criação; históricos continuam editáveis. */
+export function shouldBlockStudyRecordDate(
+  date: string,
+  cycleCreationDate: string,
+  countInPlanning: boolean,
+  isEditingExistingRecord: boolean,
+): boolean {
+  return countInPlanning && !isEditingExistingRecord && date < cycleCreationDate;
+}
+
+export function splitRoundedMinutes(minutes: number): { hours: number; minutes: number } {
+  const totalMinutes = Math.max(0, Math.round(minutes));
+  return {
+    hours: Math.floor(totalMinutes / 60),
+    minutes: totalMinutes % 60,
+  };
+}
+
 export function filterCycleRecordsFromTimestamp<T extends { id?: string; date?: string }>(
   records: T[],
   generationTimestamp: number | null,

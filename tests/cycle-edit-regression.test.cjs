@@ -21,7 +21,7 @@ function loadTypeScriptModule(relativePath, fileName) {
 }
 
 try {
-  const { calculateCycleProgressValues, filterCycleRecordsFromTimestamp } = loadTypeScriptModule('../src/lib/studyCycleProgress.ts', 'studyCycleProgress.cjs');
+  const { calculateCycleProgressValues, filterCycleRecordsFromTimestamp, shouldBlockStudyRecordDate, splitRoundedMinutes } = loadTypeScriptModule('../src/lib/studyCycleProgress.ts', 'studyCycleProgress.cjs');
   const { buildManualCycleSnapshot } = loadTypeScriptModule('../src/lib/cyclePlanning.ts', 'cyclePlanning.cjs');
   const generationTimestamp = Date.parse('2026-11-25T12:00:00.000Z');
   const filteredRecords = filterCycleRecordsFromTimestamp([
@@ -34,6 +34,16 @@ try {
     `${generationTimestamp + 1000}-new`,
     'legacy-next-day',
   ], 'registros anteriores à edição não devem alimentar o progresso do ciclo novo');
+  assert.equal(shouldBlockStudyRecordDate('2026-10-07', '2026-10-10', true, true), false,
+    'editar um registro anterior à criação do ciclo deve ser permitido');
+  assert.equal(shouldBlockStudyRecordDate('2026-10-07', '2026-10-10', true, false), true,
+    'um novo registro que conta no planejamento não pode anteceder a criação do ciclo');
+  assert.equal(shouldBlockStudyRecordDate('2026-10-07', '2026-10-10', false, false), false,
+    'registros novos fora do planejamento podem ter data anterior ao ciclo');
+  assert.deepEqual(splitRoundedMinutes(1439.6), { hours: 24, minutes: 0 },
+    'minutos arredondados para 60 devem somar uma hora completa');
+  assert.deepEqual(splitRoundedMinutes(1199.6), { hours: 20, minutes: 0 },
+    'valores próximos de 20 horas devem ser apresentados como 20h00min');
 
   const editedCycle = [
     { id: 'law-a', subjectId: 'law', duration: 180 },
