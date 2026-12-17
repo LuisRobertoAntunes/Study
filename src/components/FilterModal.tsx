@@ -184,10 +184,54 @@ const FilterModal: React.FC<FilterModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="p-6 space-y-8 overflow-y-auto flex-grow">
+        <div className="p-6 space-y-5 overflow-y-auto flex-grow">
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {/* Período */}
+          <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
+            <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Disciplina e Tópico</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label htmlFor="subject-filter" className="block text-lg font-medium text-gray-700 dark:text-gray-100 mb-2">Disciplina</label>
+                <MultiSelectDropdown
+                  options={availableSubjects}
+                  selectedOptions={selectedSubjects}
+                  onChange={setSelectedSubjects}
+                  placeholder="Selecione as Disciplinas"
+                />
+              </div>
+              <div>
+                <label htmlFor="topic-filter" className="block text-lg font-medium text-gray-700 dark:text-gray-100 mb-2">Tópico</label>
+                <MultiSelectDropdown
+                  options={topicsForSelectedSubject}
+                  selectedOptions={selectedTopics}
+                  onChange={setSelectedTopics}
+                  placeholder="Selecione os Tópicos"
+                  disabled={selectedSubjects.length === 0}
+                />
+              </div>
+            </div>
+          </section>
+
+          <section className="p-3 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
+            <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-3">Categoria</h3>
+            <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1">
+                {availableCategories?.map(category => (
+                    <button
+                        key={category}
+                        onClick={() => handleCategoryChange(category)}
+                        className={`flex min-w-max flex-1 items-center justify-center whitespace-nowrap px-3 py-2.5 rounded-lg font-semibold text-sm transition-all duration-200 border-2
+                        ${selectedCategories.includes(category)
+                            ? 'bg-gold-500 border-gold-600 text-white shadow-md'
+                            : 'bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200 hover:border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-600'
+                        }`}
+                    >
+                        {categoryIcons[category] || <FaTag className="mr-2" />}
+                        <span>{categoryLabels[category] || category}</span>
+                    </button>
+                ))}
+            </div>
+          </section>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
               <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Período</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -218,29 +262,6 @@ const FilterModal: React.FC<FilterModalProps> = ({
                 />
               </div>
             </section>
-
-            {/* Duração (minutos) */}
-            <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
-              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Duração (minutos)</h3>
-              <div className="flex items-center space-x-4">
-                <input
-                  type="number"
-                  placeholder="Mínimo"
-                  value={minDuration}
-                  onChange={(e) => setMinDuration(e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
-                />
-                <input
-                  type="number"
-                  placeholder="Máximo"
-                  value={maxDuration}
-                  onChange={(e) => setMaxDuration(e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
-                />
-              </div>
-            </section>
-
-            {/* Desempenho */}
             <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
               <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Desempenho (%)</h3>
               <div className="flex items-center space-x-4">
@@ -260,54 +281,26 @@ const FilterModal: React.FC<FilterModalProps> = ({
                 />
               </div>
             </section>
+            <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
+              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Duração (minutos)</h3>
+              <div className="flex items-center space-x-4">
+                <input
+                  type="number"
+                  placeholder="Mínimo"
+                  value={minDuration}
+                  onChange={(e) => setMinDuration(e.target.value)}
+                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
+                />
+                <input
+                  type="number"
+                  placeholder="Máximo"
+                  value={maxDuration}
+                  onChange={(e) => setMaxDuration(e.target.value)}
+                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
+                />
+              </div>
+            </section>
           </div>
-
-          {/* Categoria */}
-          <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
-            <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Categoria</h3>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                {availableCategories?.map(category => (
-                    <button
-                        key={category}
-                        onClick={() => handleCategoryChange(category)}
-                        className={`flex items-center justify-center p-4 rounded-lg font-semibold text-base transition-all duration-200 border-2
-                        ${selectedCategories.includes(category)
-                            ? 'bg-gold-500 border-gold-600 text-white shadow-lg scale-105'
-                            : 'bg-gray-100 border-gray-200 text-gray-700 hover:bg-gray-200 hover:border-gray-300 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-600'
-                        }`}
-                    >
-                        {categoryIcons[category] || <FaTag className="mr-2" />}
-                        <span>{categoryLabels[category] || category}</span>
-                    </button>
-                ))}
-            </div>
-          </section>
-
-          {/* Disciplina e Tópico */}
-          <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
-            <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Disciplina e Tópico</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label htmlFor="subject-filter" className="block text-lg font-medium text-gray-700 dark:text-gray-100 mb-2">Disciplina</label>
-                <MultiSelectDropdown
-                  options={availableSubjects}
-                  selectedOptions={selectedSubjects}
-                  onChange={setSelectedSubjects}
-                  placeholder="Selecione as Disciplinas"
-                />
-              </div>
-              <div>
-                <label htmlFor="topic-filter" className="block text-lg font-medium text-gray-700 dark:text-gray-100 mb-2">Tópico</label>
-                <MultiSelectDropdown
-                  options={topicsForSelectedSubject}
-                  selectedOptions={selectedTopics}
-                  onChange={setSelectedTopics}
-                  placeholder="Selecione os Tópicos"
-                  disabled={selectedSubjects.length === 0}
-                />
-              </div>
-            </div>
-          </section>
         </div>
 
         {/* Footer */}

@@ -56,24 +56,13 @@ const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
     <div className={`relative ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`} ref={dropdownRef}>
       <div
         onClick={handleToggle}
-        className="mt-1 flex items-center w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm cursor-pointer h-11 overflow-hidden"
+        className="mt-1 flex min-h-11 w-full items-center border border-gray-300 dark:border-gray-600 rounded-md shadow-sm px-3 py-2 pr-9 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm cursor-pointer"
       >
-        <div className="flex flex-wrap gap-2">
+        <div className="min-w-0 flex-1">
           {selectedOptions.length === 0 ? (
             <span className="text-gray-500 dark:text-gray-400">{placeholder}</span>
           ) : (
-            selectedOptions.map(option => (
-              <span
-                key={option}
-                className="flex items-center gap-1 bg-gold-100 dark:bg-gold-800 text-gold-800 dark:text-gold-100 text-xs font-semibold px-2 py-1 rounded-full truncate"
-              >
-                <span className="truncate">{option}</span>
-                <FaTimes
-                  className="cursor-pointer hover:text-red-500 dark:hover:text-red-400 flex-shrink-0"
-                  onClick={(e) => handleRemoveOption(option, e)}
-                />
-              </span>
-            ))
+            <span className="block whitespace-normal break-words leading-relaxed">{selectedOptions.join(', ')}</span>
           )}
         </div>
         <FaChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-gray-300" />
