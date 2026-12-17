@@ -145,6 +145,7 @@ export default function PlanoDetalhes() {
   
   const [planData, setPlanData] = useState<PlanData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [iconLoadError, setIconLoadError] = useState(false);
   const [studyRecords, setStudyRecords] = useState<StudyRecord[]>([]); // Novo estado para registros de estudo
   
   // Estados dos modais
@@ -248,6 +249,10 @@ export default function PlanoDetalhes() {
   useEffect(() => {
     fetchPlanData();
   }, [fetchPlanData]);
+
+  useEffect(() => {
+    setIconLoadError(false);
+  }, [planData?.iconUrl]);
 
   const handleSaveSubject = async (subjectName: string, topics: Topic[], color: string, weight: number) => {
     if (!planData) return;
@@ -429,16 +434,19 @@ export default function PlanoDetalhes() {
       <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12">
         <div className="max-w-5xl mx-auto">
           {/* Detalhes do Plano */}
-          <div className="flex flex-col md:flex-row items-center gap-6 mb-8">
+          <div className="flex flex-col md:flex-row items-stretch gap-6 mb-8">
             {/* Seção do Ícone */}
-            <div className="flex-shrink-0 w-48 h-48 bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-              {planData.iconUrl ? (
+            <div className="flex-shrink-0 w-48 h-48 self-center bg-gray-200 dark:bg-gray-700 rounded-lg flex items-center justify-center overflow-hidden">
+              {planData.iconUrl && !iconLoadError ? (
                 <div className="relative w-full h-full rounded-lg overflow-hidden">
                   <Image 
                     src={planData.iconUrl} 
                     alt={`Ícone do plano ${planData.name}`} 
-                    layout="fill" 
-                    objectFit="cover"
+                    fill
+                    sizes="192px"
+                    className="object-cover"
+                    unoptimized
+                    onError={() => setIconLoadError(true)}
                   />
                 </div>
               ) : (
@@ -447,7 +455,7 @@ export default function PlanoDetalhes() {
             </div>
 
             {/* Seção de Informações do Plano */}
-            <div className="relative flex-grow bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md w-full">
+            <div className="relative flex-grow bg-white dark:bg-gray-800 p-6 pb-20 rounded-lg shadow-md w-full min-w-0">
               {/* Botões de Edição/Exclusão (Canto Superior Direito) */}
               <div className="absolute top-4 right-4 flex space-x-2">
                 <button
@@ -538,11 +546,8 @@ export default function PlanoDetalhes() {
                   onMouseEnter={() => setHoveredSubjectIndex(subjectIndex)}
                   onMouseLeave={() => setHoveredSubjectIndex(null)}
                 >
-                  <div className="flex items-center mb-2">
-                    <span className="bg-gold-500 text-white text-xs font-semibold px-2.5 py-0.5 rounded-md mr-2">
-                      {planData.name}
-                    </span>
-                    <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100" key={`subject-title-${subjectIndex}`}>
+                  <div className="flex flex-col items-start gap-2 mb-3 min-w-0">
+                    <h3 className="w-full min-w-0 text-2xl font-bold text-gray-800 dark:text-gray-100 break-words" key={`subject-title-${subjectIndex}`}>
                       {subject.subject}
                     </h3>
                   </div>
@@ -560,6 +565,9 @@ export default function PlanoDetalhes() {
                       <span className="text-xs text-gray-600 dark:text-gray-300">Questões Resolvidas</span>
                     </div>
                   </div>
+                  <span className="mt-auto self-start inline-block w-fit max-w-full bg-gold-500 text-white text-xs font-semibold px-2.5 py-1 rounded-md break-words">
+                    {planData.name}
+                  </span>
 
                   <div 
                     className={`absolute inset-0 flex flex-row items-center justify-center gap-4 transition-all duration-300 ease-in-out 
