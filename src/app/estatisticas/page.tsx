@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useData } from '../../context/DataContext';
+import { getAccuracyBarColor, getAccuracyTextColor } from '../../lib/calculations';
 import { 
   BsPlusCircleFill, 
   BsFunnel, 
@@ -688,17 +689,18 @@ return [
                         {subjectPerformance.map(([subject, performance]) => {
                           const correct = Math.max(0, Math.min(performance.correctPercentage || 0, 100));
                           const incorrect = Math.max(0, Math.min(performance.incorrectPercentage || 0, 100));
+                          const accuracyBarColor = getAccuracyBarColor(correct);
                           return (
                             <li key={subject} className="min-w-0 rounded-lg bg-gray-50 p-3 dark:bg-gray-900/50 sm:p-4">
                               <div className="mb-2 flex min-w-0 items-start justify-between gap-3">
                                 <span className="min-w-0 break-words text-sm font-semibold leading-snug text-gray-800 dark:text-gray-100">{subject}</span>
-                                <span className="shrink-0 text-sm font-bold tabular-nums text-green-700 dark:text-green-400">{correct.toFixed(1)}%</span>
+                                <span className={`shrink-0 text-sm font-bold tabular-nums ${getAccuracyTextColor(correct)}`}>{correct.toFixed(1)}%</span>
                               </div>
                               <div className={`flex h-3 overflow-hidden rounded-full ${performance.totalQuestions > 0 ? 'bg-red-500' : 'bg-gray-300 dark:bg-gray-600'}`} role="img" aria-label={`${subject}: ${correct.toFixed(1)} por cento de acertos, ${incorrect.toFixed(1)} por cento de erros`}>
-                                <div className="h-full bg-green-500" style={{ width: `${correct}%` }} />
+                                <div className={`h-full ${accuracyBarColor}`} style={{ width: `${correct}%` }} />
                               </div>
                               <div className="mt-2 flex flex-wrap justify-between gap-x-4 gap-y-1 text-xs text-gray-600 dark:text-gray-300">
-                                <span><span className="font-semibold text-green-700 dark:text-green-400">{performance.correctQuestions}</span> acertos</span>
+                                <span><span className={`font-semibold ${getAccuracyTextColor(correct)}`}>{performance.correctQuestions}</span> acertos</span>
                                 <span><span className="font-semibold text-red-700 dark:text-red-400">{performance.incorrectQuestions}</span> erros</span>
                                 <span>{performance.totalQuestions} questões</span>
                               </div>

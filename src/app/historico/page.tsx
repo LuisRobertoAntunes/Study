@@ -1,4 +1,5 @@
 'use client';
+import { getAccuracyTextColor } from '../../lib/calculations';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useData, StudyRecord } from '../../context/DataContext';
@@ -405,11 +406,9 @@ const HistoricoPage = () => {
                               const total = Number(record.questions?.total) || 0;
                               if (total === 0) return <span className="font-semibold text-gray-400 dark:text-gray-500">-</span>;
                               const performance = (correct / total) * 100;
-                              const performanceColor = performance <= 49
-                                ? 'text-red-600 dark:text-red-400'
-                                : performance <= 69
-                                  ? 'text-yellow-600 dark:text-yellow-400'
-                                  : 'text-green-600 dark:text-green-400';
+                              const performanceColor = performance >= 80
+                                ? 'text-green-600 dark:text-green-400'
+                                : getAccuracyTextColor(performance);
                               return <span className={`font-bold ${performanceColor}`}>{Math.round(performance)}%</span>;
                             })()}
                           </td>

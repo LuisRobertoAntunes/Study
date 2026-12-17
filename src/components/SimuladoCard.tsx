@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { FaPencilAlt, FaTrash, FaCheckCircle, FaTimesCircle, FaMinusCircle, FaChevronDown, FaChevronUp, FaStar } from 'react-icons/fa';
 import { SimuladoRecord, SimuladoSubject } from '../app/actions';
 import { formatDateOnlyBR } from '../lib/dateUtils';
+import { getAccuracyBarColor } from '../lib/calculations';
 
 interface SimuladoCardProps {
   simulado: SimuladoRecord;
@@ -25,12 +26,6 @@ const formatTime = (timeStr: string): string => {
 
 const formatDateDisplay = (dateString: string): string => {
   return formatDateOnlyBR(dateString, { day: 'numeric', month: 'long', year: 'numeric' });
-};
-
-const getPerformanceColor = (percentage: number): string => {
-  if (percentage >= 80) return 'bg-green-500'; // Verde
-  if (percentage >= 60) return 'bg-yellow-500'; // Amarelo
-  return 'bg-red-500'; // Vermelho
 };
 
 export default function SimuladoCard({ simulado, onEdit, onDelete }: SimuladoCardProps) {
@@ -121,7 +116,7 @@ export default function SimuladoCard({ simulado, onEdit, onDelete }: SimuladoCar
                     const subjectTotal = subject.totalQuestions;
                     const subjectCorrect = subject.correct;
                     const subjectPercentage = subjectTotal > 0 ? (subjectCorrect / subjectTotal) * 100 : 0;
-                    const barColor = getPerformanceColor(subjectPercentage);
+                    const barColor = getAccuracyBarColor(subjectPercentage);
 
                     return (
                       <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" style={{ borderLeft: `4px solid ${subject.color}` }}>

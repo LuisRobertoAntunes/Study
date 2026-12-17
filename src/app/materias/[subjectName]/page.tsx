@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'next/navigation';
 import { FaPlusCircle, FaCaretDown, FaCaretRight } from 'react-icons/fa';
 import { getJsonContent, getStudyRecords, StudyRecord } from '../../actions';
 import { useData } from '../../../context/DataContext';
+import { getAccuracyTextColor } from '../../../lib/calculations';
 import { useTheme } from '../../../context/ThemeContext';
 import StudyRegisterModal from '../../../components/StudyRegisterModal';
 import { formatDateOnlyBR, formatLocalDate, parseLocalDate } from '../../../lib/dateUtils';
@@ -502,7 +503,7 @@ export default function MateriaDetalhes() {
             <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Desempenho</h3>
             <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{totalCorrectQuestions} acertos</p>
             <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{totalIncorrectQuestions} erros</p>
-            <p className="text-2xl font-bold text-gold-600 dark:text-gold-400">{performancePercentage}%</p>
+            <p className={`text-2xl font-bold ${getAccuracyTextColor(performancePercentage)}`}>{performancePercentage}%</p>
           </div>
           <div className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-md flex flex-col items-center justify-center">
             <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Progresso no Edital</h3>

@@ -1,4 +1,5 @@
 'use client';
+import { getAccuracyTextColor } from '../lib/calculations';
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { FaTimes, FaCalendarAlt, FaCheckCircle, FaTimesCircle, FaMinusCircle, FaPercentage, FaStar, FaTrash, FaPencilAlt } from 'react-icons/fa';
@@ -278,7 +279,7 @@ export default function AddSimuladoModal({ isOpen, onClose, initialSimulado }: A
                       <td className="p-2"><input type="number" value={subject.incorrect} onChange={(e) => handleSubjectChange(index, 'incorrect', e.target.value)} className="w-20 p-2 text-center bg-red-50 dark:bg-red-900/50 dark:text-gray-100 border-gold-500 dark:border-gold-700 border rounded-md focus:ring-2 focus:ring-red-500 focus:border-red-500" /></td>
                       <td className="py-3 px-4 text-center font-semibold text-gray-600 dark:text-gray-300">{blankQuestions < 0 ? 'N/A' : blankQuestions}</td>
                       <td className="py-3 px-4 text-center font-bold text-lg text-yellow-600 dark:text-yellow-400">{subjectPoints}</td>
-                      <td className="py-3 px-4 text-center font-bold text-lg text-blue-600 dark:text-blue-400">{percentage}%</td>
+                      <td className={`py-3 px-4 text-center font-bold text-lg ${getAccuracyTextColor(percentage)}`}>{percentage}%</td>
                       <td className="py-3 px-2 text-center">
                         <button onClick={() => handleDeleteSubject(index)} className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-500 transition-colors p-2 rounded-full hover:bg-red-100 dark:hover:bg-red-900/50">
                           <FaTrash />

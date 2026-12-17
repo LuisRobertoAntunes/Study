@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useData } from '../../context/DataContext';
+import { getAccuracyBarColor, getAccuracyTextColor } from '../../lib/calculations';
 import { getJsonContent } from '../actions';
 import StudyRegisterModal from '../../components/StudyRegisterModal';
 import { StudyRecord } from '../../context/DataContext';
@@ -400,13 +401,8 @@ export default function DashboardPage() {
                 {sortedSubjectPerformance.map(([subjectName, subjectStats], index) => {
                   const performancePercentage = subjectStats.performance || 0;
 
-                  const getBarColor = (percentage: number) => {
-                    if (percentage >= 85) return 'bg-green-500';
-                    if (percentage >= 70) return 'bg-gold-500';
-                    if (percentage >= 50) return 'bg-yellow-500';
-                    return 'bg-red-500';
-                  };
-                  const barColor = getBarColor(performancePercentage);
+                  const barColor = getAccuracyBarColor(performancePercentage);
+                  const textColor = getAccuracyTextColor(performancePercentage);
 
                   return (
                     <tr key={index} className="hover:bg-gray-50/60 dark:hover:bg-gray-700/40 transition-colors duration-200">
@@ -424,7 +420,7 @@ export default function DashboardPage() {
                           <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full mr-3">
                             <div className={`${barColor} h-4 rounded-full`} style={{ width: `${performancePercentage}%` }}></div>
                           </div>
-                          <span className="font-semibold text-gray-700 dark:text-gray-200">{performancePercentage.toFixed(1)}%</span>
+                          <span className={`font-semibold ${textColor}`}>{performancePercentage.toFixed(1)}%</span>
                         </div>
                       </td>
                     </tr>

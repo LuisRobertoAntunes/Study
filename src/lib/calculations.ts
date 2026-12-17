@@ -21,3 +21,17 @@ export const getPerformanceColor = (percentage: number): string => {
     return "text-red-500";
   }
 };
+
+
+/** Cores padronizadas para percentuais de acerto por matéria. */
+export const getAccuracyTextColor = (percentage: number): string => {
+  if (percentage >= 80) return "text-blue-600 dark:text-blue-400";
+  if (percentage >= 60) return "text-[#FEF08A]";
+  return "text-red-600 dark:text-red-400";
+};
+
+export const getAccuracyBarColor = (percentage: number): string => {
+  if (percentage >= 80) return "bg-blue-500";
+  if (percentage >= 60) return "bg-[#FEF08A]";
+  return "bg-red-500";
+};

@@ -4,6 +4,7 @@ import React, { useMemo, useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { FaBookOpen, FaQuestionCircle, FaChartLine, FaEye, FaEdit, FaTrash } from 'react-icons/fa';
 import { useRouter } from 'next/navigation';
+import { getAccuracyTextColor } from '../../lib/calculations';
 
 // Função auxiliar para formatar o tempo
 const formatTime = (milliseconds: number) => {
@@ -160,7 +161,7 @@ export default function MateriasPage() {
                     <span className="text-xs text-gray-600 dark:text-gray-300">Questões</span>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="text-xl font-bold text-gray-800 dark:text-gray-100">{stats.performance}%</span>
+                    <span className={`text-xl font-bold ${getAccuracyTextColor(stats.performance)}`}>{stats.performance}%</span>
                     <span className="text-xs text-gray-600 dark:text-gray-300">Desempenho</span>
                   </div>
                 </div>
