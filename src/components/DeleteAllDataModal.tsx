@@ -7,11 +7,23 @@ interface DeleteAllDataModalProps {
   isOpen: boolean;
   onClose: () => void;
   onConfirm: () => void;
+  title?: string;
+  message?: React.ReactNode;
+  confirmationText?: string;
+  confirmText?: string;
 }
 
-const DeleteAllDataModal: React.FC<DeleteAllDataModalProps> = ({ isOpen, onClose, onConfirm }) => {
+const DeleteAllDataModal: React.FC<DeleteAllDataModalProps> = ({
+  isOpen,
+  onClose,
+  onConfirm,
+  title = 'Atenção: Ação Irreversível',
+  message = <>Tem certeza absoluta que deseja apagar <strong>TODOS</strong> os seus dados? Esta ação não pode ser desfeita.</>,
+  confirmationText = 'APAGAR TUDO',
+  confirmText = 'Apagar Tudo',
+}) => {
   const [inputValue, setInputValue] = useState('');
-  const isConfirmationTextMatched = inputValue === 'APAGAR TUDO';
+  const isConfirmationTextMatched = inputValue === confirmationText;
 
   useEffect(() => {
     if (isOpen) {
@@ -28,13 +40,13 @@ const DeleteAllDataModal: React.FC<DeleteAllDataModalProps> = ({ isOpen, onClose
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl p-6 w-full max-w-md">
         <div className="flex items-center mb-4">
           <FaExclamationTriangle className="text-red-500 text-2xl mr-3" />
-          <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">Atenção: Ação Irreversível</h2>
+          <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">{title}</h2>
         </div>
         <p className="text-gray-600 dark:text-gray-300 mb-4">
-          Tem certeza absoluta que deseja apagar <strong>TODOS</strong> os seus dados? Esta ação não pode ser desfeita.
+          {message}
         </p>
         <p className="text-gray-600 dark:text-gray-300 mb-4">
-          Para confirmar, digite "<strong>APAGAR TUDO</strong>" no campo abaixo:
+          Para confirmar, digite "<strong>{confirmationText}</strong>" no campo abaixo:
         </p>
         <input
           type="text"
@@ -54,7 +66,7 @@ const DeleteAllDataModal: React.FC<DeleteAllDataModalProps> = ({ isOpen, onClose
             disabled={!isConfirmationTextMatched}
             className="px-4 py-2 bg-red-600 text-white rounded-md hover:bg-red-700 disabled:bg-red-300 dark:disabled:bg-red-800 disabled:cursor-not-allowed transition-colors"
           >
-            Apagar Tudo
+            {confirmText}
           </button>
         </div>
       </div>

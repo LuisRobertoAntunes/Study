@@ -23,8 +23,8 @@ export default function ContaPage() {
       </Link>
 
       <div className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 text-gray-800 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 md:px-6">
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border-2 border-gold-400 bg-gold-50 text-4xl text-gold-500 dark:border-gold-500 dark:bg-slate-700">
-          <FaUserCircle className="rounded-md" aria-hidden="true" />
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-gold-400 bg-gold-50 text-4xl text-gold-500 dark:border-gold-500 dark:bg-slate-700">
+          <FaUserCircle aria-hidden="true" />
         </div>
         <div>
           <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-gold-600 dark:text-gold-400">Seu cantinho no Study</p>
@@ -40,8 +40,8 @@ export default function ContaPage() {
             className="group flex min-h-28 items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-gray-800 shadow-md transition hover:-translate-y-0.5 hover:border-gold-400 hover:bg-gray-50 hover:shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-gold-500 dark:hover:bg-slate-700"
             key={href}
           >
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border-2 border-gold-400 bg-gold-50 text-xl text-gold-600 dark:border-gold-500 dark:bg-slate-700 dark:text-gold-300">
-              <Icon className="rounded-md" aria-hidden="true" />
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-gold-400 bg-gold-50 text-xl text-gold-600 dark:border-gold-500 dark:bg-slate-700 dark:text-gold-300">
+              <Icon aria-hidden="true" />
             </span>
             <span className="flex min-w-0 flex-col gap-1">
               <strong className="text-base font-bold text-gray-800 dark:text-slate-100">{title}</strong>

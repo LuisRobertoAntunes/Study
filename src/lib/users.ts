@@ -72,3 +72,12 @@ export async function deleteUserById(id: string): Promise<boolean> {
   await saveUsers(remaining);
   return true;
 }
+
+export async function deleteUserDataById(id: string): Promise<void> {
+  if (!id || id.includes('/') || id.includes('\\') || id === '.' || id === '..') {
+    throw new Error('Identificador de usuário inválido.');
+  }
+
+  const dataDir = process.env.DATA_DIR || path.join(process.cwd(), 'data');
+  await fs.rm(path.join(dataDir, id), { recursive: true, force: true });
+}

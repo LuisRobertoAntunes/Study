@@ -3,7 +3,7 @@ import type { Session } from 'next-auth';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { authOptions } from '@/lib/auth';
-import { deleteUserById, updateUsernameById } from '@/lib/users';
+import { deleteUserById, deleteUserDataById, updateUsernameById } from '@/lib/users';
 
 function getAdminSupabaseClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -57,6 +57,7 @@ export async function DELETE() {
   if (!user) return NextResponse.json({ error: 'Você precisa estar autenticado.' }, { status: 401 });
 
   if (user.authSource === 'local') {
+    await deleteUserDataById(user.id);
     const deleted = await deleteUserById(user.id);
     if (!deleted) return NextResponse.json({ error: 'Usuário local não encontrado.' }, { status: 404 });
     return NextResponse.json({ deleted: true });
@@ -70,5 +71,6 @@ export async function DELETE() {
 
   const { error: userError } = await admin.auth.admin.deleteUser(user.id);
   if (userError) return NextResponse.json({ error: 'Os dados foram removidos, mas não foi possível excluir a conta Supabase.' }, { status: 502 });
+  await deleteUserDataById(user.id);
   return NextResponse.json({ deleted: true });
 }
