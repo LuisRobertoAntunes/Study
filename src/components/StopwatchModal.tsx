@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useData } from '../context/DataContext';
 import { FaHandSparkles } from 'react-icons/fa';
+import { notifyNative } from '../lib/notifications';
 
 interface StopwatchModalProps {
   isOpen: boolean;
@@ -22,6 +23,7 @@ const StopwatchModal: React.FC<StopwatchModalProps> = ({ isOpen, onClose, onSave
   const [sessionStartTime, setSessionStartTime] = useState(0); // Stores the elapsed time when the session starts
   const [selectedSubject, setSelectedSubject] = useState<string | undefined>(initialSubject);
   const [selectedTopic, setSelectedTopic] = useState<string | undefined>();
+  const timerCompletionNotified = useRef(false);
 
   const currentPlan = useMemo(() => {
     const planIndex = availablePlans.indexOf(selectedDataFile);
@@ -82,6 +84,16 @@ const StopwatchModal: React.FC<StopwatchModalProps> = ({ isOpen, onClose, onSave
           const remainingTime = initialTimerTime - currentElapsedTime;
           if (remainingTime <= 0) {
             setTime(0);
+            if (!timerCompletionNotified.current && initialTimerTime > 0) {
+              timerCompletionNotified.current = true;
+              notifyNative(
+                'pomodoro',
+                'Pomodoro concluído',
+                selectedSubject
+                  ? `A sessão de estudo de ${selectedSubject} chegou ao fim.`
+                  : 'Sua sessão de estudo chegou ao fim.',
+              );
+            }
             (window as any).electronAPI?.sendTimerCommand('pause');
             setIsRunning(false);
           } else {
@@ -157,6 +169,7 @@ const StopwatchModal: React.FC<StopwatchModalProps> = ({ isOpen, onClose, onSave
     // Pausa e reseta o timer do backend toda vez que o modo é trocado
     (window as any).electronAPI?.sendTimerCommand('reset');
     setIsRunning(false);
+    timerCompletionNotified.current = false;
 
     if (mode === 'timer') {
       // Se nenhuma duração for fornecida, usa 25 minutos como padrão (Pomodoro)

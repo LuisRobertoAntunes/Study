@@ -32,6 +32,7 @@ import { useNotification } from './NotificationContext';
 import { addDaysToDateOnly, calendarDayNumber, formatLocalDate, parseLocalDate } from '../lib/dateUtils';
 import { calculateCycleProgressValues, filterCycleRecordsFromTimestamp } from '../lib/studyCycleProgress';
 import { getPagesPerHourMetrics } from '../lib/studyMetrics';
+import { notifyNative } from '../lib/notifications';
 
 // --- INTERFACES HIERÁRQUICAS ---
 export interface EditalTopic {
@@ -1350,6 +1351,11 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       }
       setSessionProgressMap(fullSessionMap);
       showNotification('Parabéns! Você concluiu um ciclo de estudos completo!', 'success');
+      notifyNative(
+        'achievements',
+        'Nova conquista',
+        'Parabéns! Você concluiu um ciclo de estudos completo.',
+      );
 
       // 2. Set timer to end animation and trigger final update
       const timer = setTimeout(() => {
