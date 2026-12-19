@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useSidebar } from '../context/SidebarContext';
-import { FaHome, FaClipboardList, FaBook, FaFileAlt, FaDatabase, FaRedoAlt, FaHistory, FaChartBar, FaCalendarAlt, FaGraduationCap } from 'react-icons/fa';
+import { FaHome, FaClipboardList, FaBook, FaFileAlt, FaRedoAlt, FaHistory, FaChartBar, FaCalendarAlt, FaGraduationCap, FaUserCircle } from 'react-icons/fa';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { BsList } from 'react-icons/bs';
@@ -73,7 +73,7 @@ const Sidebar = () => {
               <Link href="/simulados" className={`flex items-center p-2 rounded-md hover:bg-gold-600 transition-colors duration-200 ${pathname === '/simulados' ? 'bg-gold-600' : ''} dark:hover:bg-gray-700 dark:focus:ring-gray-500 dark:text-gray-100`}><FaGraduationCap className="mr-2" />Simulados</Link>
             </li>
             <li className="mb-2">
-              <Link href="/backup" className={`flex items-center p-2 rounded-md hover:bg-gold-600 transition-colors duration-200 ${pathname === '/backup' ? 'bg-gold-600 dark:bg-gray-700' : ''} dark:hover:bg-gray-700 dark:focus:ring-gray-500 dark:text-gray-100`}><FaDatabase className="mr-2" />Backup</Link>
+              <Link href="/conta" className={`flex items-center p-2 rounded-md hover:bg-gold-600 transition-colors duration-200 ${pathname.startsWith('/conta') || pathname === '/backup' || pathname === '/configuracoes' || pathname === '/conquistas' ? 'bg-gold-600 dark:bg-gray-700' : ''} dark:hover:bg-gray-700 dark:focus:ring-gray-500 dark:text-gray-100`}><FaUserCircle className="mr-2" />Minha conta</Link>
             </li>
             {session && (
               <li className="mb-2">

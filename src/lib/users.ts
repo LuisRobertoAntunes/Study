@@ -55,3 +55,20 @@ export async function createUser(username: string, hashedPassword: string): Prom
   await saveUsers(users);
   return newUser;
 }
+
+export async function updateUsernameById(id: string, username: string): Promise<User | undefined> {
+  const users = await getUsers();
+  const user = users.find(entry => entry.id === id);
+  if (!user) return undefined;
+  user.username = username;
+  await saveUsers(users);
+  return user;
+}
+
+export async function deleteUserById(id: string): Promise<boolean> {
+  const users = await getUsers();
+  const remaining = users.filter(user => user.id !== id);
+  if (remaining.length === users.length) return false;
+  await saveUsers(remaining);
+  return true;
+}
