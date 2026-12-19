@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import { FaDownload, FaUpload, FaExclamationTriangle, FaSpinner, FaFolderOpen, FaHistory, FaCheck, FaTimes } from 'react-icons/fa';
+import Link from 'next/link';
+import { FaArrowLeft, FaDownload, FaUpload, FaExclamationTriangle, FaSpinner, FaFolderOpen, FaHistory, FaCheck, FaTimes } from 'react-icons/fa';
 import { useData } from '../../context/DataContext';
 import DeleteAllDataModal from '../../components/DeleteAllDataModal';
 import ImportConfirmationModal from '../../components/ImportConfirmationModal';
@@ -152,6 +153,10 @@ const BackupPage = () => {
 
   return (
     <div className="container mx-auto p-4 md:p-8 max-w-5xl">
+      <Link href="/conta" className="mb-4 inline-flex items-center gap-2 text-sm font-semibold text-gold-600 hover:text-gold-700 dark:text-gold-400 dark:hover:text-gold-300">
+        <FaArrowLeft aria-hidden="true" />
+        Voltar para minha conta
+      </Link>
       <h1 className="text-3xl font-bold mb-8 text-gray-800 dark:text-slate-200 flex items-center">
         <FaHistory className="mr-3 text-gold-500" />
         Backup e Restauração
