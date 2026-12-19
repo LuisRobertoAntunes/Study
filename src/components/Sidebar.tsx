@@ -9,9 +9,9 @@ import { BsList } from 'react-icons/bs';
 import ThemeToggleButton from './ThemeToggleButton';
 import PlanSelector from './PlanSelector';
 import { useTheme } from '../context/ThemeContext';
-import { useSession } from 'next-auth/react';
-import { FaSignOutAlt, FaExclamationTriangle } from 'react-icons/fa';
+import { FaExclamationTriangle } from 'react-icons/fa';
 import { useSupabaseAuth } from '@/context/SupabaseAuthContext';
+import UserMenu from './UserMenu';
 
 
 const Sidebar = () => {
@@ -19,15 +19,19 @@ const Sidebar = () => {
   const { isSidebarExpanded, toggleSidebar } = useSidebar();
   const pathname = usePathname();
   const { theme } = useTheme();
-  const { data: session, status } = useSession();
   const { signOut: signOutStudy } = useSupabaseAuth();
 
   const logoSrc = theme === 'dark' ? '/logo-modo-escuro.svg' : '/logo.svg';
+  const closeSidebarOnMobile = () => {
+    if (window.innerWidth < 768 && isSidebarExpanded) toggleSidebar();
+  };
 
   return (
     <div
-      className={`fixed inset-y-0 left-0 transform ${isSidebarExpanded ? 'translate-x-0' : '-translate-x-full'}
-      bg-gold-500 text-white w-72 p-4 transition-transform duration-300 ease-in-out z-50 flex flex-col dark:bg-gray-800 dark:text-gray-100`}>
+      className={`study-pixel-sidebar fixed inset-y-0 left-0 transform ${isSidebarExpanded ? 'translate-x-0' : '-translate-x-full'}
+      bg-gold-500 text-white w-[min(18rem,88vw)] md:w-72 p-4 transition-transform duration-300 ease-in-out z-50 flex flex-col dark:bg-gray-800 dark:text-gray-100`}
+      aria-label="Navegação principal"
+    >
 
       <div className="flex-grow">
         {/* Sidebar Header */}
@@ -41,7 +45,12 @@ const Sidebar = () => {
         </div>
 
         {/* Navigation */}
-        <nav className="mt-8">
+        <nav
+          className="mt-8"
+          onClickCapture={(event) => {
+            if ((event.target as HTMLElement).closest('a')) closeSidebarOnMobile();
+          }}
+        >
           <ul>
             <li className="mb-2">
               <Link href="/dashboard" className={`flex items-center p-2 rounded-md hover:bg-gold-600 transition-colors duration-200 ${pathname === '/dashboard' ? 'bg-gold-600' : ''} dark:hover:bg-gray-700 dark:focus:ring-gray-500 dark:text-gray-100`}><FaHome className="mr-2" />Home</Link>
@@ -75,21 +84,12 @@ const Sidebar = () => {
             <li className="mb-2">
               <Link href="/backup" className={`flex items-center p-2 rounded-md hover:bg-gold-600 transition-colors duration-200 ${pathname === '/backup' ? 'bg-gold-600 dark:bg-gray-700' : ''} dark:hover:bg-gray-700 dark:focus:ring-gray-500 dark:text-gray-100`}><FaDatabase className="mr-2" />Backup</Link>
             </li>
-            {session && (
-              <li className="mb-2">
-                <button
-                  onClick={() => setIsSignOutModalOpen(true)}
-                  className="flex items-center p-2 rounded-md hover:bg-gold-600 transition-colors duration-200 w-full text-left dark:hover:bg-gray-700 dark:focus:ring-gray-500 dark:text-gray-100"
-                >
-                  <FaSignOutAlt className="mr-2" />Sair ({session.user?.name})
-                </button>
-              </li>
-            )}
           </ul>
         </nav>
       </div>
-      <div className="p-4 border-t border-gold-400 dark:border-gray-700">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="pixel-sidebar-footer p-3 border-t border-gold-400 dark:border-gray-700">
+        <UserMenu onSignOut={() => setIsSignOutModalOpen(true)} onNavigate={closeSidebarOnMobile} />
+        <div className="mt-3 flex min-w-0 items-center gap-2">
           <ThemeToggleButton />
           <div className="min-w-0 flex-1">
             <PlanSelector />

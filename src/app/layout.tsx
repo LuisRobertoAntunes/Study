@@ -25,9 +25,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="pt-BR">
       <body
-        className="antialiased"
+        className="study-pixel-app antialiased"
       >
         <div className="h-8 w-full draggable-region" />
         <Providers>

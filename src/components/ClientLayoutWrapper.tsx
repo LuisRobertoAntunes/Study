@@ -17,20 +17,24 @@ export default function ClientLayoutWrapper({
   const { data: session, status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
+  const isDevPixelRoute = process.env.NODE_ENV === 'development'
+    && ['/pixel-preview', '/perfil', '/conquistas'].includes(pathname);
+  const isPublicPath = ['/login', '/register', '/auth/callback', '/auth/desktop-callback'].includes(pathname)
+    || isDevPixelRoute;
 
   useEffect(() => {
     // Define public paths that don't require authentication
     const publicPaths = ['/login', '/register', '/auth/callback', '/auth/desktop-callback'];
 
     // If not loading and not authenticated, and not on a public path, redirect to login
-    if (status === 'unauthenticated' && !publicPaths.includes(pathname)) {
+    if (status === 'unauthenticated' && !isPublicPath) {
       router.push('/login');
     }
     // If authenticated and on a login/register page, redirect to dashboard
     if (status === 'authenticated' && publicPaths.includes(pathname)) {
       router.push('/dashboard');
     }
-  }, [status, router, pathname]); // Re-run when status, router, or pathname changes
+  }, [status, router, pathname, isPublicPath]); // Re-run when status, router, pathname changes
 
   if (status === 'loading') {
     return (
@@ -41,7 +45,7 @@ export default function ClientLayoutWrapper({
   }
 
   // Only render children if authenticated or on a public path
-  if (status === 'authenticated' || ['/login', '/register', '/auth/callback', '/auth/desktop-callback'].includes(pathname)) {
+  if (status === 'authenticated' || isPublicPath) {
     return (
       <>
         {children}

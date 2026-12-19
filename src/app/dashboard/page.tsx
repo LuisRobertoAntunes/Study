@@ -286,9 +286,24 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12">
+      <section className="pixel-welcome" aria-label="Sua jornada de estudos">
+        <div className="pixel-welcome__copy">
+          <span className="pixel-eyebrow">JORNADA EM ANDAMENTO</span>
+          <h2 className="pixel-welcome__title">Cada sessão faz florescer o seu futuro</h2>
+          <p className="pixel-welcome__description">Um passo de cada vez. Seu progresso está crescendo.</p>
+        </div>
+        <div className="pixel-welcome__scene" aria-hidden="true">
+          <span className="pixel-welcome__sun" />
+          <span className="pixel-welcome__hill pixel-welcome__hill--back" />
+          <span className="pixel-welcome__hill" />
+          <span className="pixel-welcome__plant pixel-welcome__plant--one" />
+          <span className="pixel-welcome__plant pixel-welcome__plant--two" />
+          <span className="pixel-welcome__plant pixel-welcome__plant--three" />
+        </div>
+      </section>
       <div className="mb-6">
         <header className="flex justify-between items-center pt-4">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Dashboard</h1>
+          <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Meu cantinho de estudos</h1>
           <div className="flex items-center space-x-4">
             <button
               onClick={handleAddClick}
