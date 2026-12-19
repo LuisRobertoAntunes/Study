@@ -35,7 +35,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({ isOpen, onClose, onSave
   return (
     <div className="fixed inset-0 bg-black/60 flex justify-center items-center z-[60]">
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-xl w-full max-w-xs p-6">
-        <h2 className="text-xl font-bold text-gray-800 dark:text-gray-200 mb-4">Adicionar Revisão</h2>
+        <h2 className="text-xl font-bold text-gray-700 dark:text-gray-200 mb-4">Adicionar Revisão</h2>
         <div>
           <label htmlFor="review-days" className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
             Quantos dias para a próxima revisão?
@@ -52,7 +52,7 @@ const AddReviewModal: React.FC<AddReviewModalProps> = ({ isOpen, onClose, onSave
           {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
         </div>
         <div className="flex justify-end items-center mt-6 space-x-4">
-          <button onClick={handleClose} className="bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold py-2 px-4 rounded-lg transition-colors dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200">
+          <button onClick={handleClose} className="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg transition-colors dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200">
             Cancelar
           </button>
           <button onClick={handleSave} className="bg-gold-600 hover:bg-gold-700 text-white font-bold py-2 px-4 rounded-lg transition-colors dark:bg-gold-700 dark:hover:bg-gold-800">

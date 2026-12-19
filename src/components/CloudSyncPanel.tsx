@@ -79,7 +79,7 @@ const CloudSyncPanel = () => {
     <div className="flex items-start justify-between gap-4 border-b pb-4 dark:border-slate-700">
       <div className="flex items-start gap-3">
         <FaCloud className="mt-1 text-xl text-gold-500" />
-        <div><h2 className="text-xl font-bold text-gray-800 dark:text-slate-100">Sincronização em nuvem</h2>
+        <div><h2 className="text-xl font-bold text-gray-700 dark:text-slate-100">Sincronização em nuvem</h2>
           <p className="mt-1 text-sm text-gray-600 dark:text-slate-400">{user ? `Conta conectada: ${user.email || 'Google/Supabase'}` : 'Nenhuma conta Google/Supabase conectada'}</p>
         </div>
       </div>

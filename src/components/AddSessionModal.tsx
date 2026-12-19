@@ -74,7 +74,7 @@ const AddSessionModal: React.FC<AddSessionModalProps> = ({ isOpen, onClose }) =>
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white dark:bg-gray-800 p-8 rounded-lg shadow-2xl w-full max-w-md">
-        <h2 className="text-2xl font-bold mb-6 text-gray-800 dark:text-gray-200">Adicionar Sessão de Estudo</h2>
+        <h2 className="text-2xl font-bold mb-6 text-gray-700 dark:text-gray-200">Adicionar Sessão de Estudo</h2>
         <div className="space-y-4">
           <div>
             <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">Matéria</label>
@@ -100,7 +100,7 @@ const AddSessionModal: React.FC<AddSessionModalProps> = ({ isOpen, onClose }) =>
           </div>
         </div>
         <div className="flex justify-end space-x-4 mt-8">
-          <button onClick={onClose} className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200">
+          <button onClick={onClose} className="bg-gray-300 hover:bg-gray-400 text-gray-700 font-bold py-2 px-4 rounded-lg dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200">
             Cancelar
           </button>
           <button onClick={handleAddSession} className="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg dark:bg-green-600 dark:hover:bg-green-700">

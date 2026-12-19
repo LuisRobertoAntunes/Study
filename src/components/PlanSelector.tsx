@@ -65,7 +65,7 @@ export default function PlanSelector() {
                 setSelectedDataFile(plan);
                 setIsDropdownOpen(false);
               }}
-              className="text-gray-900 dark:text-gray-100 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:hover:bg-gray-700 flex items-center justify-between"
+              className="text-gray-700 dark:text-gray-100 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:hover:bg-gray-700 flex items-center justify-between"
             >
               <span className="block min-w-0 whitespace-normal break-words">
                 {plan.replace('.json', '').toUpperCase()}

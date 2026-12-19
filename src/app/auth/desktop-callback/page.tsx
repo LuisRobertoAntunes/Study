@@ -44,7 +44,7 @@ export default function DesktopAuthCallbackPage() {
           {callbackState === 'error' ? <FaExclamationTriangle size={28} /> : <FaCheckCircle size={30} />}
         </div>
 
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">
+        <h1 className="text-2xl font-bold text-gray-700 dark:text-gray-100">
           {callbackState === 'checking' ? 'Conferindo o login' : callbackState === 'error' ? 'Não foi possível concluir o login' : 'Login do Google concluído'}
         </h1>
 

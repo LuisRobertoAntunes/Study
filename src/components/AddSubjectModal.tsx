@@ -176,7 +176,7 @@ const AddSubjectModal: React.FC<AddSubjectModalProps> = ({ isOpen, onClose, onSa
   return (
     <div className="fixed inset-0 bg-[rgba(0,0,0,0.4)] flex justify-center items-center z-50">
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-2xl p-8 w-full max-w-6xl">
-        <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-6 text-center">Nova Disciplina</h2>
+        <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-6 text-center">Nova Disciplina</h2>
 
         <div className="flex flex-col md:flex-row gap-4 mb-4">
           <div className="w-full md:w-2/4">
@@ -295,7 +295,7 @@ const AddSubjectModal: React.FC<AddSubjectModalProps> = ({ isOpen, onClose, onSa
         <div className="flex justify-end gap-4 mt-8">
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
+            className="px-6 py-2 bg-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
           >
             Cancelar
           </button>

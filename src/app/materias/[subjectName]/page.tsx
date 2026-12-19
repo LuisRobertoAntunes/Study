@@ -405,7 +405,7 @@ export default function MateriaDetalhes() {
     return (
       <React.Fragment>
         <tr className={`${isGroupingTopic ? 'bg-gray-50 dark:bg-gray-800' : ''}`}>
-          <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 whitespace-nowrap text-gray-800 dark:text-gray-200" style={{ paddingLeft: `${level * 20 + 16}px` }}>
+          <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 whitespace-nowrap text-gray-700 dark:text-gray-200" style={{ paddingLeft: `${level * 20 + 16}px` }}>
             <div className="flex items-center">
               {hasSubtopics && (
                 <button onClick={() => setIsExpanded(!isExpanded)} className="mr-2 text-gray-500 dark:text-gray-400 focus:outline-none">
@@ -463,7 +463,7 @@ export default function MateriaDetalhes() {
         {/* Cabeçalho Padronizado */}
         <div className="mb-6">
           <header className="flex justify-between items-center pt-4">
-            <h1 className="text-3xl font-bold text-gray-800 dark:text-gray-100">{subjectName}</h1>
+            <h1 className="text-3xl font-bold text-gray-700 dark:text-gray-100">{subjectName}</h1>
             {banca && <p className="text-md text-gray-700 dark:text-gray-200 mt-1">Banca: <span className="font-semibold">{banca}</span></p>}
             <div className="flex items-center space-x-4">
               <button
@@ -501,26 +501,26 @@ export default function MateriaDetalhes() {
           </div>
           <div className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-md flex flex-col items-center justify-center">
             <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Desempenho</h3>
-            <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{totalCorrectQuestions} acertos</p>
-            <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{totalIncorrectQuestions} erros</p>
+            <p className="text-xl font-bold text-gray-700 dark:text-gray-100">{totalCorrectQuestions} acertos</p>
+            <p className="text-xl font-bold text-gray-700 dark:text-gray-100">{totalIncorrectQuestions} erros</p>
             <p className={`text-2xl font-bold ${getAccuracyTextColor(performancePercentage)}`}>{performancePercentage}%</p>
           </div>
           <div className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-md flex flex-col items-center justify-center">
             <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Progresso no Edital</h3>
-            <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{studiedTopics} tópicos concluídos</p>
-            <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{pendingTopics > 0 ? pendingTopics : 0} tópicos pendentes</p>
+            <p className="text-xl font-bold text-gray-700 dark:text-gray-100">{studiedTopics} tópicos concluídos</p>
+            <p className="text-xl font-bold text-gray-700 dark:text-gray-100">{pendingTopics > 0 ? pendingTopics : 0} tópicos pendentes</p>
             <p className="text-2xl font-bold text-gold-600 dark:text-gold-400">{progressPercentage}%</p>
           </div>
           <div className="bg-white dark:bg-gray-700 p-6 rounded-lg shadow-md flex flex-col items-center justify-center">
             <h3 className="text-lg font-semibold text-gray-700 dark:text-gray-200 mb-2">Páginas Lidas</h3>
-            <p className="text-xl font-bold text-gray-800 dark:text-gray-100">{pagesReadPerHour} páginas/hora</p>
+            <p className="text-xl font-bold text-gray-700 dark:text-gray-100">{pagesReadPerHour} páginas/hora</p>
             <p className="text-2xl font-bold text-gold-600 dark:text-gold-400">{totalPagesRead}</p>
           </div>
         </div>
 
         {/* Histórico de Registros */}
         <div className="bg-white dark:bg-gray-700 p-8 rounded-lg shadow-md mb-8 min-h-[256px]">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">Histórico de Registros</h2>
+          <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-4 text-center">Histórico de Registros</h2>
           {filteredStudyRecords.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full">
               <p className="text-gray-600 dark:text-gray-300 mb-4">Nenhum registro de estudo para esta matéria ainda.</p>
@@ -549,12 +549,12 @@ export default function MateriaDetalhes() {
                 <tbody>
                   {filteredStudyRecords.map((record, index) => (
                     <tr key={record.id || index} className="bg-white dark:bg-gray-700">
-                      <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 whitespace-nowrap text-gray-800 dark:text-gray-200">{formatDateOnlyBR(record.date)}</td>
-                      <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200">{record.topic}</td>
-                      <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 whitespace-nowrap text-gray-800 dark:text-gray-200">{formatTime(record.studyTime)}</td>
+                      <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 whitespace-nowrap text-gray-700 dark:text-gray-200">{formatDateOnlyBR(record.date)}</td>
+                      <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200">{record.topic}</td>
+                      <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 whitespace-nowrap text-gray-700 dark:text-gray-200">{formatTime(record.studyTime)}</td>
                       <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-green-600 dark:text-green-400 font-semibold">{record.questions?.correct || 0}</td>
                       <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-red-600 dark:text-red-400 font-semibold">{(record.questions?.total || 0) - (record.questions?.correct || 0)}</td>
-                      <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200">{record.pagesRead || '-'}</td>
+                      <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-200">{record.pagesRead || '-'}</td>
                       <td className="py-2 px-4 border-b border-gray-200 dark:border-gray-600">
                         <button onClick={() => handleEditRecord(record)} className="text-gold-600 dark:text-gold-400 hover:text-gold-800 dark:hover:text-gold-300 mr-2">Editar</button>
                         <button onClick={() => handleDeleteRecord(record.id)} className="text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300">Excluir</button>
@@ -569,23 +569,23 @@ export default function MateriaDetalhes() {
 
         {/* Evolução no Tempo */}
         <div className="bg-white dark:bg-gray-700 p-8 rounded-lg shadow-md mb-8 min-h-[400px]">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">Evolução no Tempo</h2>
+          <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-4 text-center">Evolução no Tempo</h2>
           <div className="flex justify-center mb-4">
             <button
               onClick={() => setActiveTab('daily')}
-              className={`px-4 py-2 rounded-l-lg ${activeTab === 'daily' ? 'bg-gold-500 text-white' : 'bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200'}`}
+              className={`px-4 py-2 rounded-l-lg ${activeTab === 'daily' ? 'bg-gold-500 text-white' : 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200'}`}
             >
               Diário
             </button>
             <button
               onClick={() => setActiveTab('weekly')}
-              className={`px-4 py-2 ${activeTab === 'weekly' ? 'bg-gold-500 text-white' : 'bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200'}`}
+              className={`px-4 py-2 ${activeTab === 'weekly' ? 'bg-gold-500 text-white' : 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200'}`}
             >
               Semanal
             </button>
             <button
               onClick={() => setActiveTab('monthly')}
-              className={`px-4 py-2 rounded-r-lg ${activeTab === 'monthly' ? 'bg-gold-500 text-white' : 'bg-gray-200 dark:bg-gray-600 text-gray-800 dark:text-gray-200'}`}
+              className={`px-4 py-2 rounded-r-lg ${activeTab === 'monthly' ? 'bg-gold-500 text-white' : 'bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-200'}`}
             >
               Mensal
             </button>
@@ -603,7 +603,7 @@ export default function MateriaDetalhes() {
 
         {/* Edital Verticalizado */}
         <div className="bg-white dark:bg-gray-700 p-8 rounded-lg shadow-md min-h-[256px]">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 text-center">Edital Verticalizado</h2>
+          <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-4 text-center">Edital Verticalizado</h2>
           {currentSubject.topics.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full">
               <p className="text-gray-600 dark:text-gray-300">Nenhum tópico cadastrado para esta matéria.</p>

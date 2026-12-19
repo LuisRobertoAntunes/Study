@@ -38,7 +38,7 @@ const PlanningDashboard: React.FC<PlanningDashboardProps> = ({ onOpenModal }) =>
   return (
     <div className="w-full mx-auto">
       <header className="flex justify-between items-center pt-4 mb-6">
-        <h1 className="text-4xl font-bold text-gray-800">Planejamento</h1>
+        <h1 className="text-4xl font-bold text-gray-700">Planejamento</h1>
         {studyCycle && (
           <div className="flex items-center space-x-4">
             <button
@@ -74,7 +74,7 @@ const PlanningDashboard: React.FC<PlanningDashboardProps> = ({ onOpenModal }) =>
               />
             </svg>
             <div className="absolute inset-0 flex items-center justify-center">
-              <span className="text-2xl font-bold text-gray-800">{completedCycles}</span>
+              <span className="text-2xl font-bold text-gray-700">{completedCycles}</span>
             </div>
           </div>
         </div>

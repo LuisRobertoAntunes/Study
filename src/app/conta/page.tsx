@@ -22,13 +22,13 @@ export default function ContaPage() {
         Voltar ao painel
       </Link>
 
-      <div className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 text-gray-800 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 md:px-6">
+      <div className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 text-gray-700 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 md:px-6">
         <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-gold-400 bg-gold-50 text-4xl text-gold-500 dark:border-gold-500 dark:bg-slate-700">
           <FaUserCircle aria-hidden="true" />
         </div>
         <div>
           <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-gold-600 dark:text-gold-400">Seu cantinho no Study</p>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-100 md:text-3xl">Olá, {displayName.split(' ')[0]}!</h1>
+          <h1 className="text-2xl font-bold text-gray-700 dark:text-slate-100 md:text-3xl">Olá, {displayName.split(' ')[0]}!</h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-slate-300">Que bom ter você por aqui. O que deseja acessar hoje?</p>
         </div>
       </div>
@@ -37,14 +37,14 @@ export default function ContaPage() {
         {accountSections.map(({ href, title, text, icon: Icon }) => (
           <Link
             href={href}
-            className="group flex min-h-28 items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-gray-800 shadow-md transition hover:-translate-y-0.5 hover:border-gold-400 hover:bg-gray-50 hover:shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-gold-500 dark:hover:bg-slate-700"
+            className="group flex min-h-28 items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 text-gray-700 shadow-md transition hover:-translate-y-0.5 hover:border-gold-400 hover:bg-gray-50 hover:shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-gold-500 dark:hover:bg-slate-700"
             key={href}
           >
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-gold-400 bg-gold-50 text-xl text-gold-600 dark:border-gold-500 dark:bg-slate-700 dark:text-gold-300">
               <Icon aria-hidden="true" />
             </span>
             <span className="flex min-w-0 flex-col gap-1">
-              <strong className="text-base font-bold text-gray-800 dark:text-slate-100">{title}</strong>
+              <strong className="text-base font-bold text-gray-700 dark:text-slate-100">{title}</strong>
               <span className="text-sm leading-6 text-gray-600 dark:text-slate-300">{text}</span>
             </span>
             <FaChevronRight className="ml-auto shrink-0 rounded-md text-sm text-gray-400 transition-transform group-hover:translate-x-1 dark:text-slate-500" aria-hidden="true" />

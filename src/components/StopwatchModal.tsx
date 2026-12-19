@@ -276,15 +276,15 @@ const StopwatchModal: React.FC<StopwatchModalProps> = ({ isOpen, onClose, onSave
   return (
     <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex justify-center items-center z-50 p-4">
       <style>{barberPoleStyle}</style>
-      <div className="w-full max-w-4xl p-8 rounded-2xl text-gray-900 dark:text-white flex flex-col bg-white dark:bg-gray-800">
+      <div className="w-full max-w-4xl p-8 rounded-2xl text-gray-700 dark:text-white flex flex-col bg-white dark:bg-gray-800">
         <div className="flex justify-between items-center mb-6 gap-4">
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-gray-100 truncate min-w-0">{initialSubject || 'Sessão de Estudo'}</h2>
+          <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-100 truncate min-w-0">{initialSubject || 'Sessão de Estudo'}</h2>
           <div className="flex items-center space-x-4 flex-shrink-0">
             <div className="w-48">
               <select
                 value={selectedSubject}
                 onChange={(e) => setSelectedSubject(e.target.value)}
-                className="w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gold-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                className="w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-gold-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               >
                 <option value="">Selecione a Matéria</option>
                 {subjects.map((s: string) => (
@@ -299,7 +299,7 @@ const StopwatchModal: React.FC<StopwatchModalProps> = ({ isOpen, onClose, onSave
                 value={selectedTopic}
                 onChange={(e) => setSelectedTopic(e.target.value)}
                 disabled={!selectedSubject}
-                className="w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-gray-900 focus:outline-none focus:ring-2 focus:ring-gold-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
+                className="w-full rounded-md border border-gray-300 bg-gray-50 px-3 py-2 text-gray-700 focus:outline-none focus:ring-2 focus:ring-gold-500 disabled:opacity-50 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
               >
                 <option value="">Selecione o Tópico</option>
                 {renderTopicOptions(topics)}
@@ -351,8 +351,8 @@ const StopwatchModal: React.FC<StopwatchModalProps> = ({ isOpen, onClose, onSave
           )}
           <div className="flex items-center ml-4">
             <div className="flex flex-col">
-              <button onClick={() => setMode('cronometro')} className={`px-3 py-1 text-sm font-semibold rounded-full ${mode === 'cronometro' ? 'bg-gold-600 text-gray-900 dark:text-white dark:bg-gold-700' : 'text-gray-400 dark:text-gray-500'}`}>CRONÔMETRO</button>
-              <button onClick={() => setMode('timer')} className={`mt-2 px-3 py-1 text-sm font-semibold rounded-full ${mode === 'timer' ? 'bg-gold-600 text-gray-900 dark:text-white dark:bg-gold-700' : 'text-gray-400 dark:text-gray-500'}`}>TIMER</button>
+              <button onClick={() => setMode('cronometro')} className={`px-3 py-1 text-sm font-semibold rounded-full ${mode === 'cronometro' ? 'bg-gold-600 text-gray-700 dark:text-white dark:bg-gold-700' : 'text-gray-400 dark:text-gray-500'}`}>CRONÔMETRO</button>
+              <button onClick={() => setMode('timer')} className={`mt-2 px-3 py-1 text-sm font-semibold rounded-full ${mode === 'timer' ? 'bg-gold-600 text-gray-700 dark:text-white dark:bg-gold-700' : 'text-gray-400 dark:text-gray-500'}`}>TIMER</button>
             </div>
             <button
               onClick={handleGetRecommendation}

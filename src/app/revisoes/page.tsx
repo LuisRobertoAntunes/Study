@@ -217,7 +217,7 @@ export default function Revisao() {
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12 font-sans">
       <div className="mb-6">
         <header className="flex justify-between items-center pt-4">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Revisões</h1>
+          <h1 className="text-4xl font-bold text-gray-700 dark:text-gray-100">Revisões</h1>
           <div className="flex items-center space-x-4">
             <button
               onClick={handleAddClick}
@@ -283,7 +283,7 @@ export default function Revisao() {
               }
             }).map(([dateKey, recordsForDate]) => (
               <div key={dateKey} className="mb-8">
-                <h2 className="flex items-center text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4 pr-2">
+                <h2 className="flex items-center text-2xl font-bold text-gray-700 dark:text-gray-100 mb-4 pr-2">
                   {(() => {
                     const daysText = getDaysRemainingText(dateKey);
                     // Only show "HOJE", "AMANHÃ" or "ATRASADOS" if we are NOT in completed or ignored tabs
@@ -297,11 +297,11 @@ export default function Revisao() {
                     const weekday = formatDateOnlyBR(dateKey, { weekday: 'short' }).toUpperCase().substring(0, 3);
                     return (
                       <div className="flex items-center justify-start">
-                        <span className="text-5xl font-extrabold mr-1">
+                        <span className="text-5xl font-extrabold text-[#1E40AF] dark:text-white mr-1">
                           {day}
                         </span>
                         <div className="flex flex-col items-start ml-1">
-                          <span className="text-lg font-semibold">{`${month}/${year}`}</span>
+                          <span className="text-lg font-semibold text-[#1E40AF] dark:text-white">{`${month}/${year}`}</span>
                           <span className="text-sm text-gray-600 dark:text-gray-400">{weekday}</span>
                         </div>
                       </div>
@@ -377,7 +377,7 @@ export default function Revisao() {
                                 <BsTrashFill className="text-sm text-white" />
                               </button>
                             </div>
-                            <span className="text-base font-semibold text-gray-800 dark:text-gray-100 uppercase">{record.subject}</span>
+                            <span className="text-base font-semibold text-gray-700 dark:text-gray-100 uppercase">{record.subject}</span>
                             {/* Tag de Revisão com cor diferenciada */}
                             <span className={`px-2 py-0.5 text-xs font-bold rounded-full ${
                               record.id.startsWith('spontaneous-')

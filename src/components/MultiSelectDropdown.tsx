@@ -56,7 +56,7 @@ const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
     <div className={`relative ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`} ref={dropdownRef}>
       <div
         onClick={handleToggle}
-        className="mt-1 flex min-h-11 w-full items-center border border-gray-300 dark:border-gray-600 rounded-md shadow-sm px-3 py-2 pr-9 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm cursor-pointer"
+        className="mt-1 flex min-h-11 w-full items-center border border-gray-300 dark:border-gray-600 rounded-md shadow-sm px-3 py-2 pr-9 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm cursor-pointer"
       >
         <div className="min-w-0 flex-1">
           {selectedOptions.length === 0 ? (
@@ -82,7 +82,7 @@ const MultiSelectDropdown: React.FC<MultiSelectDropdownProps> = ({
                   readOnly
                   className="mr-2 form-checkbox h-4 w-4 text-gold-600 border-gray-300 dark:border-gray-500 rounded focus:ring-gold-500"
                 />
-                <span className="text-gray-900 dark:text-gray-100">{option}</span>
+                <span className="text-gray-700 dark:text-gray-100">{option}</span>
               </li>
             ))}
           </ul>

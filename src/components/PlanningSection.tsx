@@ -20,7 +20,7 @@ const PlanningSection = () => {
 
   return (
     <div className="bg-white shadow-lg rounded-lg p-6 mt-6 dark:bg-gray-800 transition-colors duration-300">
-      <h2 className="text-2xl font-bold text-gray-800 dark:text-white mb-4">PLANEJAMENTO</h2>
+      <h2 className="text-2xl font-bold text-gray-700 dark:text-white mb-4">PLANEJAMENTO</h2>
       {studyCycle && studyCycle.length > 0 ? (
         <>
           <ul className="space-y-2">

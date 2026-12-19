@@ -107,7 +107,7 @@ const TopicSelectItem: React.FC<{
     <Fragment>
       <div
         onClick={handleClick}
-        className={`text-gray-900 dark:text-gray-200 select-none relative py-2 pr-9 ${isGroupingTopic ? 'text-gray-400 dark:text-gray-500 cursor-not-allowed' : 'cursor-pointer hover:bg-gold-100 dark:hover:bg-gold-800'}`}
+        className={`text-gray-700 dark:text-gray-200 select-none relative py-2 pr-9 ${isGroupingTopic ? 'text-gray-400 dark:text-gray-500 cursor-not-allowed' : 'cursor-pointer hover:bg-gold-100 dark:hover:bg-gold-800'}`}
         style={{ paddingLeft: `${level * 16 + 12}px` }}
         title={isGroupingTopic ? 'Este é um tópico de agrupamento e não pode ser selecionado.' : topic.topic_text}
       >
@@ -424,7 +424,7 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
               <button onClick={() => handleDateSelect('today')} className={`py-2 px-4 rounded-lg font-semibold ${selectedDate === formatLocalDate() && !showDatePicker ? 'bg-gold-600 text-white dark:bg-gold-700' : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600'}`}>Hoje</button>
               <button onClick={() => handleDateSelect('yesterday')} className={`py-2 px-4 rounded-lg font-semibold ${selectedDate === addDaysToDateOnly(formatLocalDate(), -1) && !showDatePicker ? 'bg-gold-600 text-white dark:bg-gold-700' : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600'}`}>Ontem</button>
               <button onClick={() => { setManualDateInput(formatDateOnlyBR(selectedDate)); setShowDatePicker(true); }} className={`py-2 px-4 rounded-lg font-semibold ${showDatePicker ? 'bg-gold-600 text-white dark:bg-gold-700' : 'bg-gray-200 text-gray-700 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600'}`}>Outro</button>
-              {showDatePicker && <input type="text" inputMode="numeric" autoComplete="off" maxLength={10} placeholder="DD/MM/AAAA" aria-label="Data do estudo (DD/MM/AAAA)" value={manualDateInput} onChange={(e) => { const value = e.target.value; setManualDateInput(value); const parsedDate = parseBrazilianDate(value); if (parsedDate) setSelectedDate(parsedDate); }} className="w-36 py-2 px-3 rounded-lg font-semibold border-gray-300 border focus:outline-none focus:ring-gold-500 focus:border-gold-500 text-gray-900 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100" />}
+              {showDatePicker && <input type="text" inputMode="numeric" autoComplete="off" maxLength={10} placeholder="DD/MM/AAAA" aria-label="Data do estudo (DD/MM/AAAA)" value={manualDateInput} onChange={(e) => { const value = e.target.value; setManualDateInput(value); const parsedDate = parseBrazilianDate(value); if (parsedDate) setSelectedDate(parsedDate); }} className="w-36 py-2 px-3 rounded-lg font-semibold border-gray-300 border focus:outline-none focus:ring-gold-500 focus:border-gold-500 text-gray-700 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-100" />}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
               <div className="md:col-span-2">
@@ -437,7 +437,7 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
                   {isCategoryDropdownOpen && (
                     <div className="absolute z-20 mt-1 w-full bg-white dark:bg-gray-800 shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
                       {categories.map((cat) => (
-                        <div key={cat.value} onClick={() => { setSelectedCategory(cat.value); setIsCategoryDropdownOpen(false); }} className="text-gray-900 dark:text-gray-200 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:hover:bg-gold-800">
+                        <div key={cat.value} onClick={() => { setSelectedCategory(cat.value); setIsCategoryDropdownOpen(false); }} className="text-gray-700 dark:text-gray-200 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:hover:bg-gold-800">
                           <span className="block whitespace-normal">{cat.label}</span>
                         </div>
                       ))}
@@ -457,7 +457,7 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
                     {isSubjectDropdownOpen && (
                       <div className="absolute z-20 mt-1 w-full bg-white dark:bg-gray-800 shadow-lg max-h-60 rounded-md py-1 text-base ring-1 ring-black ring-opacity-5 overflow-auto focus:outline-none sm:text-sm">
                         {subjects.map((sub, index) => (
-                          <div key={index} onClick={() => { setSelectedSubject(sub.subject); setIsSubjectDropdownOpen(false); setSelectedTopic(''); }} className="text-gray-900 dark:text-gray-200 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:hover:bg-gold-800">
+                          <div key={index} onClick={() => { setSelectedSubject(sub.subject); setIsSubjectDropdownOpen(false); setSelectedTopic(''); }} className="text-gray-700 dark:text-gray-200 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:hover:bg-gold-800">
                             <span className="block whitespace-normal">{sub.subject}</span>
                           </div>
                         ))}
@@ -470,7 +470,7 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
               </div>
               <div>
                 <label htmlFor="studyTime" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Tempo de Estudo</label>
-                <input type="text" id="studyTime" value={studyTime} onChange={(e) => setStudyTime(e.target.value)} className={`mt-1 block w-full border ${errors.studyTime ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} placeholder="HH:MM:SS" />
+                <input type="text" id="studyTime" value={studyTime} onChange={(e) => setStudyTime(e.target.value)} className={`mt-1 block w-full border ${errors.studyTime ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} placeholder="HH:MM:SS" />
                 {errors.studyTime && <p className="mt-1 text-sm text-red-600">{errors.studyTime}</p>}
               </div>
               <div className="md:col-span-2">
@@ -500,23 +500,23 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
               </div>
               <div>
                 <label htmlFor="material" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Material</label>
-                <input type="text" id="material" placeholder="Ex.: Aula 01" value={material} onChange={(e) => setMaterial(e.target.value)} className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm" />
+                <input type="text" id="material" placeholder="Ex.: Aula 01" value={material} onChange={(e) => setMaterial(e.target.value)} className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm" />
               </div>
             </div>
             <div className="flex flex-col space-y-2 mt-4">
               <div className="flex justify-between w-full">
                 <div className="flex items-center">
                   <input id="teoriaFinalizada" type="checkbox" className="h-4 w-4 text-gold-600 focus:ring-gold-500 border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600 accent-gold-500" checked={isTeoriaFinalizada} onChange={(e) => setIsTeoriaFinalizada(e.target.checked)} />
-                  <label htmlFor="teoriaFinalizada" className="ml-2 block text-sm text-gray-900 dark:text-gray-300">Teoria Finalizada</label>
+                  <label htmlFor="teoriaFinalizada" className="ml-2 block text-sm text-gray-700 dark:text-gray-300">Teoria Finalizada</label>
                 </div>
                 <div className="flex items-center">
                   <input id="countInPlanning" type="checkbox" className="h-4 w-4 text-gold-600 focus:ring-gold-500 border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600 accent-gold-500" checked={countInPlanning} onChange={(e) => setCountInPlanning(e.target.checked)} />
-                  <label htmlFor="countInPlanning" className="ml-2 block text-sm text-gray-900 dark:text-gray-300">Contabilizar no Planejamento</label>
+                  <label htmlFor="countInPlanning" className="ml-2 block text-sm text-gray-700 dark:text-gray-300">Contabilizar no Planejamento</label>
                 </div>
               </div>
               <div className="flex items-center">
                 <input id="programarRevisoes" type="checkbox" className="h-4 w-4 text-gold-600 focus:ring-gold-500 border-gray-300 rounded dark:bg-gray-700 dark:border-gray-600 accent-gold-500" checked={isReviewSchedulingEnabled} onChange={(e) => setIsReviewSchedulingEnabled(e.target.checked)} />
-                <label htmlFor="programarRevisoes" className="ml-2 block text-sm text-gray-900 dark:text-gray-300">Programar Revisões</label>
+                <label htmlFor="programarRevisoes" className="ml-2 block text-sm text-gray-700 dark:text-gray-300">Programar Revisões</label>
               </div>
             </div>
             {isReviewSchedulingEnabled && (
@@ -537,12 +537,12 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
                   <div key={index} className="flex space-x-2 mb-2 w-full">
                     <div className="flex-1">
                       <label htmlFor={`acertos-${index}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300">Acertos</label>
-                      <input type="number" id={`acertos-${index}`} value={q.correct} min="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const newQuestions = [...questions]; newQuestions[index].correct = parseInt(e.target.value) || 0; setQuestions(newQuestions); }} className={`mt-1 block w-full border ${errors[`question-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
+                      <input type="number" id={`acertos-${index}`} value={q.correct} min="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const newQuestions = [...questions]; newQuestions[index].correct = parseInt(e.target.value) || 0; setQuestions(newQuestions); }} className={`mt-1 block w-full border ${errors[`question-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
                       {errors[`question-${index}`] && <p className="mt-1 text-sm text-red-600">{errors[`question-${index}`]}</p>}
                     </div>
                     <div className="flex-1">
                       <label htmlFor={`erros-${index}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300">Erros</label>
-                      <input type="number" id={`erros-${index}`} value={q.incorrect} min="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const newQuestions = [...questions]; newQuestions[index].incorrect = parseInt(e.target.value) || 0; setQuestions(newQuestions); }} className={`mt-1 block w-full border ${errors[`question-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
+                      <input type="number" id={`erros-${index}`} value={q.incorrect} min="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const newQuestions = [...questions]; newQuestions[index].incorrect = parseInt(e.target.value) || 0; setQuestions(newQuestions); }} className={`mt-1 block w-full border ${errors[`question-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
                     </div>
                   </div>
                 ))}
@@ -553,11 +553,11 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
                   <div key={index} className="flex space-x-2 mb-2 w-full">
                     <div className="flex-1">
                       <label htmlFor={`inicio-${index}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300">Início</label>
-                      <input type="number" id={`inicio-${index}`} value={p.start} min="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const newPages = [...pages]; newPages[index].start = parseInt(e.target.value) || 0; setPages(newPages); }} className={`mt-1 block w-full border ${errors[`page-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
+                      <input type="number" id={`inicio-${index}`} value={p.start} min="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const newPages = [...pages]; newPages[index].start = parseInt(e.target.value) || 0; setPages(newPages); }} className={`mt-1 block w-full border ${errors[`page-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
                     </div>
                     <div className="flex-1">
                       <label htmlFor={`fim-${index}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300">Fim</label>
-                      <input type="number" id={`fim-${index}`} value={p.end} min="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const newPages = [...pages]; newPages[index].end = parseInt(e.target.value) || 0; setPages(newPages); }} className={`mt-1 block w-full border ${errors[`page-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
+                      <input type="number" id={`fim-${index}`} value={p.end} min="0" onFocus={(e) => e.currentTarget.select()} onChange={(e) => { const newPages = [...pages]; newPages[index].end = parseInt(e.target.value) || 0; setPages(newPages); }} className={`mt-1 block w-full border ${errors[`page-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
                       {errors[`page-${index}`] && <p className="mt-1 text-sm text-red-600">{errors[`page-${index}`]}</p>}
                     </div>
                   </div>
@@ -570,16 +570,16 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
                   <div key={index} className="grid grid-cols-3 gap-2 mb-2">
                     <div>
                       <label htmlFor={`video-title-${index}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300">Título</label>
-                      <input type="text" id={`video-title-${index}`} value={v.title} onChange={(e) => { const newVideos = [...videos]; newVideos[index] = { ...newVideos[index], title: e.target.value }; setVideos(newVideos); }} className={`mt-1 block w-full border ${errors[`video-title-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
+                      <input type="text" id={`video-title-${index}`} value={v.title} onChange={(e) => { const newVideos = [...videos]; newVideos[index] = { ...newVideos[index], title: e.target.value }; setVideos(newVideos); }} className={`mt-1 block w-full border ${errors[`video-title-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} />
                       {errors[`video-title-${index}`] && <p className="mt-1 text-sm text-red-600">{errors[`video-title-${index}`]}</p>}
                     </div>
                     <div>
                       <label htmlFor={`video-start-${index}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300">Início</label>
-                      <input type="text" id={`video-start-${index}`} value={v.start} onChange={(e) => { const newVideos = [...videos]; newVideos[index] = { ...newVideos[index], start: e.target.value }; setVideos(newVideos); }} className={`mt-1 block w-full border ${errors[`video-time-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} placeholder="HH:MM:SS" />
+                      <input type="text" id={`video-start-${index}`} value={v.start} onChange={(e) => { const newVideos = [...videos]; newVideos[index] = { ...newVideos[index], start: e.target.value }; setVideos(newVideos); }} className={`mt-1 block w-full border ${errors[`video-time-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} placeholder="HH:MM:SS" />
                     </div>
                     <div>
                       <label htmlFor={`video-end-${index}`} className="block text-sm font-medium text-gray-700 dark:text-gray-300">Fim</label>
-                      <input type="text" id={`video-end-${index}`} value={v.end} onChange={(e) => { const newVideos = [...videos]; newVideos[index] = { ...newVideos[index], end: e.target.value }; setVideos(newVideos); }} className={`mt-1 block w-full border ${errors[`video-time-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} placeholder="HH:MM:SS" />
+                      <input type="text" id={`video-end-${index}`} value={v.end} onChange={(e) => { const newVideos = [...videos]; newVideos[index] = { ...newVideos[index], end: e.target.value }; setVideos(newVideos); }} className={`mt-1 block w-full border ${errors[`video-time-${index}`] ? 'border-red-500' : 'border-gray-300 dark:border-gray-600'} rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm`} placeholder="HH:MM:SS" />
                       {errors[`video-time-${index}`] && <p className="mt-1 text-sm text-red-600">{errors[`video-time-${index}`]}</p>}
                     </div>
                   </div>
@@ -589,12 +589,12 @@ const StudyRegisterModal: React.FC<StudyRegisterModalProps> = ({
             </div>
             <div>
               <label htmlFor="comments" className="block text-sm font-medium text-gray-700 dark:text-gray-300">Comentários</label>
-              <textarea id="comments" rows={3} value={comments} onChange={(e) => setComments(e.target.value)} className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"></textarea>
+              <textarea id="comments" rows={3} value={comments} onChange={(e) => setComments(e.target.value)} className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"></textarea>
             </div>
           </div>
           <div className="flex justify-end items-center p-4 border-t border-gold-200 dark:border-gold-700 bg-gold-50 dark:bg-gold-900/50 space-x-4">
             {initialRecord && showDeleteButton && (<button onClick={handleDelete} className="bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded-lg dark:bg-red-600 dark:hover:bg-red-700">Excluir</button>)}
-            <button onClick={onClose} className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded-lg dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200">Cancelar</button>
+            <button onClick={onClose} className="bg-gray-300 hover:bg-gray-400 text-gray-700 font-bold py-2 px-4 rounded-lg dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200">Cancelar</button>
             <button onClick={handleSave} className="bg-gold-600 hover:bg-gold-700 text-white font-bold py-2 px-4 rounded-lg dark:bg-gold-700 dark:hover:bg-gold-800">Salvar</button>
           </div>
         </div>

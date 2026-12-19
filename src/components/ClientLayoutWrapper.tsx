@@ -73,7 +73,7 @@ export default function ClientLayoutWrapper({
   if (status === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
-        <p className="text-gray-800 dark:text-gray-100">Carregando...</p>
+        <p className="text-gray-700 dark:text-gray-100">Carregando...</p>
       </div>
     );
   }

@@ -100,7 +100,7 @@ export default function MateriasPage() {
     return (
       <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center">
         <div className="text-center">
-          <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Nenhuma Matéria Encontrada</h2>
+          <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-4">Nenhuma Matéria Encontrada</h2>
           <p className="text-gray-600 dark:text-gray-300">Parece que você ainda não cadastrou nenhuma matéria nos seus planos de estudo.</p>
           <p className="text-gray-600 dark:text-gray-300">Vá para a página de <a href="/planos" className="text-teal-500 hover:underline">Planos</a> para começar.</p>
         </div>
@@ -112,7 +112,7 @@ export default function MateriasPage() {
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12">
       <div className="max-w-7xl mx-auto">
         <header className="mb-8">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Visão Geral das Matérias</h1>
+          <h1 className="text-4xl font-bold text-gray-700 dark:text-gray-100">Visão Geral das Matérias</h1>
           <p className="text-lg text-gray-600 dark:text-gray-300 mt-2">Acompanhe seu progresso em todas as disciplinas.</p>
         </header>
 
@@ -149,15 +149,15 @@ export default function MateriasPage() {
                 onMouseEnter={() => setHoveredSubject(subject.name)}
                 onMouseLeave={() => setHoveredSubject(null)}
               >
-                <h3 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">{subject.name}</h3>
+                <h3 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-4">{subject.name}</h3>
                 
                 <div className="flex justify-around items-center w-full text-center mb-4">
                   <div className="flex flex-col items-center">
-                    <span className="text-xl font-bold text-gray-800 dark:text-gray-100">{formatTime(stats.totalStudyTime)}</span>
+                    <span className="text-xl font-bold text-gray-700 dark:text-gray-100">{formatTime(stats.totalStudyTime)}</span>
                     <span className="text-xs text-gray-600 dark:text-gray-300">Horas Estudadas</span>
                   </div>
                   <div className="flex flex-col items-center">
-                    <span className="text-xl font-bold text-gray-800 dark:text-gray-100">{stats.totalQuestions}</span>
+                    <span className="text-xl font-bold text-gray-700 dark:text-gray-100">{stats.totalQuestions}</span>
                     <span className="text-xs text-gray-600 dark:text-gray-300">Questões</span>
                   </div>
                   <div className="flex flex-col items-center">
@@ -170,7 +170,7 @@ export default function MateriasPage() {
                   <h4 className="font-semibold text-gray-700 dark:text-gray-200">Presente nos Planos:</h4>
                   <div className="flex flex-wrap gap-2 mt-2">
                     {subject.plans.map(planName => (
-                      <span key={planName} className="bg-gray-200 dark:bg-gray-700 text-gray-800 dark:text-gray-100 text-xs font-semibold px-2.5 py-0.5 rounded-full">
+                      <span key={planName} className="bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-100 text-xs font-semibold px-2.5 py-0.5 rounded-full">
                         {planName}
                       </span>
                     ))}
@@ -185,7 +185,7 @@ export default function MateriasPage() {
                 >
                   <button
                     onClick={() => router.push(`/materias/${encodeURIComponent(subject.name)}`)}
-                    className="bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 p-3 rounded-full hover:bg-gray-200 transition-colors shadow-md"
+                    className="bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-100 p-3 rounded-full hover:bg-gray-200 transition-colors shadow-md"
                     title="Visualizar Detalhes"
                   >
                     <FaEye size={20} />

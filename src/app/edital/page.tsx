@@ -130,7 +130,7 @@ const EditalPage = () => {
       <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12">
         <div className="mb-6">
           <header className="flex justify-between items-center pt-4">
-            <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Edital Verticalizado</h1>
+            <h1 className="text-4xl font-bold text-gray-700 dark:text-gray-100">Edital Verticalizado</h1>
             <div className="flex items-center space-x-4">
               <button 
                 onClick={openRegisterModalForNew} 
@@ -171,7 +171,7 @@ const EditalPage = () => {
                 <div className="w-full flex items-center justify-between cursor-pointer" onClick={() => handleSubjectClick(subjectIndex)}>
                   <div className="flex items-center">
                     <div className={`w-2 h-6 rounded-l-lg ${subjectColor} mr-4`}></div>
-                    <h2 className="text-xl font-semibold text-gray-800 dark:text-gray-100">{subject.subject}</h2>
+                    <h2 className="text-xl font-semibold text-gray-700 dark:text-gray-100">{subject.subject}</h2>
                   </div>
                   <div className="flex items-center space-x-4">
                     {expandedSubject !== subjectIndex && (
@@ -179,7 +179,7 @@ const EditalPage = () => {
                         <div className="flex items-center text-sm font-semibold">
                           <span className="bg-green-100 text-green-700 px-2 py-1 rounded-l-md" title="Acertos">{totalSubjectCompleted}</span>
                           <span className="bg-red-100 text-red-700 px-2 py-1" title="Erros">{reviewed}</span>
-                          <span className="bg-gray-200 text-gray-800 dark:bg-gray-200 dark:text-gray-800 px-2 py-1" title="Total de Questões">{totalSubjectQuestions}</span>
+                          <span className="bg-gray-200 text-gray-700 dark:bg-gray-200 dark:text-gray-700 px-2 py-1" title="Total de Questões">{totalSubjectQuestions}</span>
                           <span className={`${getPerformancePillColor(subjectPerformance)} px-2 py-1 rounded-r-md`} title="Percentual de Acerto">{subjectPerformance}%</span>
                         </div>
                         <div className="w-24 bg-gray-200 dark:bg-gray-700 rounded-full h-2"><div className={`${subjectColor} h-2 rounded-full`} style={{ width: `${subjectCompletionPercentage}%` }}></div></div>
@@ -196,7 +196,7 @@ const EditalPage = () => {
                       <table className="w-full text-left border-collapse">
                         <thead>
                           <tr className="bg-gray-100 dark:bg-gray-900">
-                            <th className="p-2 text-gray-800 dark:text-gray-100">
+                            <th className="p-2 text-gray-700 dark:text-gray-100">
                               <button
                                 onClick={() => setAllTopicsExpanded(prev => !prev)}
                                 className="mr-2 text-gray-500 dark:text-gray-400 focus:outline-none"
@@ -208,10 +208,10 @@ const EditalPage = () => {
                             </th>
                             <th className="p-2 w-16 text-teal-500 dark:text-teal-400" title="Questões Corretas"><div className="flex justify-center"><BsCheckLg /></div></th>
                             <th className="p-2 w-16 text-red-500 dark:text-red-400" title="Questões Erradas"><div className="flex justify-center"><BsXLg /></div></th>
-                            <th className="p-2 w-16 dark:text-gray-100" title="Total de Questões"><div className="flex justify-center text-gray-800 dark:text-gray-100"><BsPencilFill /></div></th>
-                            <th className="p-2 w-20 dark:text-gray-100" title="Percentual de Acerto"><div className="flex justify-center text-gray-800 dark:text-gray-100"><BsPercent /></div></th>
-                            <th className="p-2 w-32 text-center text-gray-800 dark:text-gray-100">Último Estudo</th>
-                            <th className="p-2 w-16 text-center text-gray-800 dark:text-gray-100">Ações</th>
+                            <th className="p-2 w-16 dark:text-gray-100" title="Total de Questões"><div className="flex justify-center text-gray-700 dark:text-gray-100"><BsPencilFill /></div></th>
+                            <th className="p-2 w-20 dark:text-gray-100" title="Percentual de Acerto"><div className="flex justify-center text-gray-700 dark:text-gray-100"><BsPercent /></div></th>
+                            <th className="p-2 w-32 text-center text-gray-700 dark:text-gray-100">Último Estudo</th>
+                            <th className="p-2 w-16 text-center text-gray-700 dark:text-gray-100">Ações</th>
                           </tr>
                         </thead>
                         <tbody>

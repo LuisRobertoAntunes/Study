@@ -51,7 +51,7 @@ const RemindersSection = () => {
 
   return (
     <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6 h-full flex flex-col">
-      <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Lembretes</h2>
+      <h2 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">Lembretes</h2>
       
       <div className="flex mb-4">
         <input
@@ -97,7 +97,7 @@ const RemindersSection = () => {
                   />
                 ) : (
                   <span
-                    className={`ml-3 text-gray-800 dark:text-gray-200 flex-grow ${note.completed ? 'line-through text-gray-500 dark:text-gray-400' : ''}`}
+                    className={`ml-3 text-gray-700 dark:text-gray-200 flex-grow ${note.completed ? 'line-through text-gray-500 dark:text-gray-400' : ''}`}
                     onDoubleClick={() => handleEditClick(note.id, note.text)} // Double click to edit
                   >
                     {note.text}

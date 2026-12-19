@@ -51,7 +51,7 @@ const RevisionsSection = () => {
 
   return (
     <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6 h-full flex flex-col">
-      <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Próximas Revisões</h2>
+      <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-4">Próximas Revisões</h2>
       <div className="flex-grow overflow-y-auto -mr-3 pr-3">
         {todaysReviewRecords.length === 0 ? (
           <p className="text-gray-500 dark:text-gray-400 text-center mt-8">Nenhuma revisão pendente.</p>
@@ -65,7 +65,7 @@ const RevisionsSection = () => {
                 <div key={record.id} className="bg-gray-50 dark:bg-gray-700 border-l-4 border-gold-500 dark:border-gold-600 rounded-r-lg p-4 shadow-sm hover:shadow-md transition-shadow duration-300">
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className="font-bold text-lg text-gray-800 dark:text-gray-100">{record.subject}</p>
+                      <p className="font-bold text-lg text-gray-700 dark:text-gray-100">{record.subject}</p>
                       <p className="text-sm text-gray-600 dark:text-gray-300">{record.topic}</p>
                     </div>
                     <div className="flex items-center space-x-2">

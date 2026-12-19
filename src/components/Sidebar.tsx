@@ -105,7 +105,7 @@ const Sidebar = () => {
               <FaExclamationTriangle size={24} />
             </div>
             
-            <h3 className="text-xl font-bold text-center text-gray-800 dark:text-slate-100 mb-2">
+            <h3 className="text-xl font-bold text-center text-gray-700 dark:text-slate-100 mb-2">
               Deseja realmente sair?
             </h3>
             

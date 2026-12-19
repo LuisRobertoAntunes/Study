@@ -75,16 +75,16 @@ const TopicRow: React.FC<TopicRowProps> = ({
               disabled={isGroupingTopic}
               title={isGroupingTopic ? 'Marque os subtópicos como concluídos.' : 'Marcar tópico como concluído'}
             />
-            <span className={`text-gray-900 dark:text-gray-100 ${isGroupingTopic ? 'font-bold' : ''}`}>
+            <span className={`text-gray-700 dark:text-gray-100 ${isGroupingTopic ? 'font-bold' : ''}`}>
               {isGroupingTopic ? `* ${topic.topic_text}` : topic.topic_text}
             </span>
           </div>
         </td>
         <td className="p-2 text-center font-bold text-green-600">{completed}</td>
         <td className="p-2 text-center font-bold text-red-600">{reviewed}</td>
-        <td className="p-2 text-center text-gray-900 dark:text-gray-100">{totalQuestions}</td>
+        <td className="p-2 text-center text-gray-700 dark:text-gray-100">{totalQuestions}</td>
         <td className={`p-2 text-center font-bold ${getPerformanceTextColor(percentageCorrect)}`}>{percentageCorrect}</td>
-        <td className="p-2 text-center text-gray-900 dark:text-gray-300">{formatDate(topic.last_study)}</td>
+        <td className="p-2 text-center text-gray-700 dark:text-gray-300">{formatDate(topic.last_study)}</td>
         <td className="p-2 text-center">
           <div className="flex items-center justify-center space-x-2">
             <button 

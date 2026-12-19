@@ -34,7 +34,7 @@ const StudySessionList: React.FC = () => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-3">Sequência de Estudos</h3>
+        <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-3">Sequência de Estudos</h3>
         {pendingSessions.length > 0 ? (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={pendingSessions} strategy={verticalListSortingStrategy}>
@@ -57,7 +57,7 @@ const StudySessionList: React.FC = () => {
       </div>
 
       <div>
-        <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-3">Estudos Concluídos</h3>
+        <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-3">Estudos Concluídos</h3>
         {completedSessions.length > 0 ? (
           <div className="space-y-2">
             {completedSessions.map((session) => (

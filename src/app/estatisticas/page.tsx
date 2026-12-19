@@ -306,7 +306,7 @@ const sortedDailyStudy = React.useMemo(() => {
           <td className="px-4 py-3 text-sm text-center border-r border-gray-200 dark:border-gray-700">{node.acertos}</td>
           <td className="px-4 py-3 text-sm text-center border-r border-gray-200 dark:border-gray-700">{node.erros}</td>
           <td className="px-4 py-3 text-sm text-center border-r border-gray-200 dark:border-gray-700">{node.total}</td>
-          <td className="px-4 py-3 whitespace-nowrap text-sm text-center font-semibold">
+          <td className="px-4 py-3 whitespace-nowrap text-sm text-center font-semibold text-gray-700 dark:text-gray-100">
             <span className={`px-2 py-1 text-xs rounded-full ${getPerformancePillColor(Math.round(node.percentualAcerto))}`}>
               {node.percentualAcerto.toFixed(1)}%
             </span>
@@ -327,11 +327,11 @@ if (!isMounted) {
   }
   return (
     <>
-      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12">
+      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12 text-gray-700 dark:text-gray-100">
         {/* Cabeçalho */}
         <div className="mb-6">
           <header className="flex justify-between items-center pt-4">
-            <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Estatísticas</h1>
+            <h1 className="text-4xl font-bold text-gray-700 dark:text-gray-100">Estatísticas</h1>
             <div className="flex items-center space-x-4">
               <button onClick={() => setIsModalOpen(true)} className="flex items-center px-4 py-2 bg-gold-500 text-white rounded-full shadow-lg hover:bg-gold-600 transition-all font-semibold">
                 <BsPlusCircleFill className="mr-2" /> Adicionar Estudo
@@ -374,7 +374,7 @@ if (!isMounted) {
               <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4">
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
                   <span className="text-xs font-bold text-gray-400 uppercase">Concurso</span>
-                  <p className="text-lg font-bold truncate">{stats.planMetadata.concurso || '-'}</p>
+                  <p className="text-lg font-bold truncate text-gray-700 dark:text-gray-100">{stats.planMetadata.concurso || '-'}</p>
                 </div>
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
                   <span className="text-xs font-bold text-gray-400 uppercase">Data Prova</span>
@@ -382,7 +382,7 @@ if (!isMounted) {
                 </div>
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
                   <span className="text-xs font-bold text-gray-400 uppercase">Banca</span>
-                  <p className="text-lg font-bold">{stats.planMetadata.banca || '-'}</p>
+                  <p className="text-lg font-bold text-gray-700 dark:text-gray-100">{stats.planMetadata.banca || '-'}</p>
                 </div>
                 <div className="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-700">
                   <span className="text-xs font-bold text-gray-400 uppercase">Nota de Corte</span>
@@ -416,7 +416,7 @@ if (!isMounted) {
               {/* Desempenho Geral - Altura Fixa */}
               <div className="md:col-span-3 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md h-[400px] flex flex-col">
     
-                <h2 className="text-xl font-semibold mb-4">Desempenho Geral</h2>
+                <h2 className="text-xl font-semibold mb-4 text-gray-700 dark:text-gray-100">Desempenho Geral</h2>
                 <div className="flex-grow">
                   <ChartComponents stats={stats} />
                 </div>
@@ -426,7 +426,7 @@ if (!isMounted) {
               <div className="md:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 grid-rows-2 gap-4 h-auto lg:h-[400px]">
 
 <div className="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-md flex flex-col justify-center items-center text-center">
-  <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
+  <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-100 mb-2">
     Tempo Total de Estudos
   </h2>
   <p className="text-2xl lg:text-3xl font-bold text-gold-500 whitespace-nowrap leading-none mb-4">
@@ -452,7 +452,7 @@ if (!isMounted) {
 </div>
 
 <div className="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-md flex flex-col justify-center items-center text-center">
-  <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
+  <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-100 mb-2">
     Progresso no Edital
   </h2>
   
@@ -477,7 +477,7 @@ if (!isMounted) {
 </div>
 
 <div className="row-span-2 bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md flex flex-col justify-center items-center text-center">
-  <h2 className="text-xl font-semibold mb-6">Constância</h2>
+  <h2 className="text-xl font-semibold mb-6 text-gray-700 dark:text-gray-100">Constância</h2>
   <div className="text-5xl xl:text-6xl font-black text-gold-500 mb-5 leading-none">{stats.studyConsistencyPercentage?.toFixed(1)}%</div>
 
   <div className="mt-2 space-y-2 text-sm">
@@ -503,7 +503,7 @@ if (!isMounted) {
 </div>
 
 <div className="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-md flex flex-col justify-center items-center text-center">
-  <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
+  <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-100 mb-2">
     Páginas lidas
   </h2>
 
@@ -522,7 +522,7 @@ if (!isMounted) {
 </div>
 
 <div className="bg-white dark:bg-gray-800 p-5 rounded-xl shadow-md flex flex-col justify-center items-center text-center">
-  <h2 className="text-lg font-semibold text-gray-800 dark:text-gray-100 mb-2">
+  <h2 className="text-lg font-semibold text-gray-700 dark:text-gray-100 mb-2">
     Tempo Total de Videoaulas
   </h2>
   <p className="text-2xl lg:text-3xl font-bold text-gold-500 whitespace-nowrap leading-none">
@@ -534,7 +534,7 @@ if (!isMounted) {
 
             </div>
   <div className="bg-white dark:bg-gray-800 p-6 rounded-xl shadow-md h-[400px] flex flex-col mt-6">
-  <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-gray-100">
+  <h2 className="text-xl font-bold mb-4 text-gray-700 dark:text-gray-100">
     Evolução de Estudos Diários
   </h2>
   
@@ -652,7 +652,7 @@ return [
                   <div className="grid grid-cols-1 gap-5 xl:grid-cols-2">
                     <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
                       <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 sm:text-xl">Tempo por matéria</h2>
+                        <h2 className="text-lg font-bold text-gray-700 dark:text-gray-100 sm:text-xl">Tempo por matéria</h2>
                         <div className="flex flex-wrap gap-2" role="group" aria-label="Ordenar matérias">
                           <button type="button" aria-pressed={subjectSortOrder === 'desc'} onClick={() => setSubjectSortOrder('desc')} className={`rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-500 ${subjectSortOrder === 'desc' ? 'border-gold-600 bg-gold-500 text-white' : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-200'}`}>Mais horas</button>
                           <button type="button" aria-pressed={subjectSortOrder === 'asc'} onClick={() => setSubjectSortOrder('asc')} className={`rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold-500 ${subjectSortOrder === 'asc' ? 'border-gold-600 bg-gold-500 text-white' : 'border-gray-300 text-gray-700 dark:border-gray-600 dark:text-gray-200'}`}>Menos horas</button>
@@ -664,7 +664,7 @@ return [
                           {sortedSubjectHours.map(([subject, hours]) => (
                             <li key={subject} className="min-w-0">
                               <div className="mb-1.5 flex min-w-0 items-baseline justify-between gap-3">
-                                <span className="min-w-0 break-words text-sm font-semibold leading-snug text-gray-800 dark:text-gray-100">{subject}</span>
+                                <span className="min-w-0 break-words text-sm font-semibold leading-snug text-gray-700 dark:text-gray-100">{subject}</span>
                                 <span className="shrink-0 text-sm font-bold tabular-nums text-gray-700 dark:text-gray-200">{hours.toFixed(1)} h</span>
                               </div>
                               <div className="h-3 overflow-hidden rounded-full bg-gray-100 dark:bg-gray-700" role="img" aria-label={`${subject}: ${hours.toFixed(1)} horas`}>
@@ -677,13 +677,13 @@ return [
                     </section>
 
                     <section className="flex min-w-0 flex-col rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6 min-h-[520px]">
-                      <h2 className="mb-5 text-lg font-bold text-gray-900 dark:text-gray-100 sm:text-xl">Horas por categoria</h2>
+                      <h2 className="mb-5 text-lg font-bold text-gray-700 dark:text-gray-100 sm:text-xl">Horas por categoria</h2>
                       <div className="relative min-h-[440px] flex-1 sm:min-h-[460px]"><CategoryHoursChart categoryStudyHours={stats.categoryStudyHours} /></div>
                     </section>
                   </div>
 
                   <section className="min-w-0 rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
-                    <div className="mb-5"><h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 sm:text-xl">Acertos por matéria</h2></div>
+                    <div className="mb-5"><h2 className="text-lg font-bold text-gray-700 dark:text-gray-100 sm:text-xl">Acertos por matéria</h2></div>
                     {subjectPerformance.length ? (
                       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Percentual de acertos e erros por matéria">
                         {subjectPerformance.map(([subject, performance]) => {
@@ -693,7 +693,7 @@ return [
                           return (
                             <li key={subject} className="min-w-0 rounded-lg bg-gray-50 p-3 dark:bg-gray-900/50 sm:p-4">
                               <div className="mb-2 flex min-w-0 items-start justify-between gap-3">
-                                <span className="min-w-0 break-words text-sm font-semibold leading-snug text-gray-800 dark:text-gray-100">{subject}</span>
+                                <span className="min-w-0 break-words text-sm font-semibold leading-snug text-gray-700 dark:text-gray-100">{subject}</span>
                                 <span className={`shrink-0 text-sm font-bold tabular-nums ${getAccuracyTextColor(correct)}`}>{correct.toFixed(1)}%</span>
                               </div>
                               <div className={`flex h-3 overflow-hidden rounded-full ${performance.totalQuestions > 0 ? 'bg-red-500' : 'bg-gray-300 dark:bg-gray-600'}`} role="img" aria-label={`${subject}: ${correct.toFixed(1)} por cento de acertos, ${incorrect.toFixed(1)} por cento de erros`}>
@@ -713,7 +713,7 @@ return [
 
                   <section className="min-w-0 overflow-x-auto rounded-xl border border-gray-200 bg-white p-4 shadow-sm dark:border-gray-700 dark:bg-gray-800 sm:p-6">
                     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <h2 className="text-lg font-bold text-gray-900 dark:text-gray-100 sm:text-xl">Desempenho por tópico</h2>
+                      <h2 className="text-lg font-bold text-gray-700 dark:text-gray-100 sm:text-xl">Desempenho por tópico</h2>
                       <button type="button" onClick={() => setAllTopicsExpanded(!allTopicsExpanded)} className="self-start text-sm font-semibold text-gold-600 hover:underline dark:text-gold-400">
                         {allTopicsExpanded ? 'Recolher tudo' : 'Expandir tudo'}
                       </button>
@@ -721,11 +721,11 @@ return [
                     <table className="w-full min-w-[640px] border-collapse text-left">
                       <thead className="bg-gray-50 dark:bg-gray-900">
                         <tr>
-                          <th className="p-4 font-bold border-b dark:border-gray-700">Disciplina/Tópico</th>
-                          <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Acertos</th>
-                          <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Erros</th>
-                          <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Total</th>
-                          <th className="p-4 font-bold border-b dark:border-gray-700 text-center">Desempenho</th>
+                          <th className="p-4 font-bold text-gray-700 dark:text-gray-100 border-b dark:border-gray-700">Disciplina/Tópico</th>
+                          <th className="p-4 font-bold text-gray-700 dark:text-gray-100 border-b dark:border-gray-700 text-center">Acertos</th>
+                          <th className="p-4 font-bold text-gray-700 dark:text-gray-100 border-b dark:border-gray-700 text-center">Erros</th>
+                          <th className="p-4 font-bold text-gray-700 dark:text-gray-100 border-b dark:border-gray-700 text-center">Total</th>
+                          <th className="p-4 font-bold text-gray-700 dark:text-gray-100 border-b dark:border-gray-700 text-center">Desempenho</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
@@ -762,7 +762,7 @@ return [
 
            <div className="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-md flex flex-col overflow-hidden">
   <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6 flex-shrink-0">
-    <h3 className="font-bold text-lg">
+    <h3 className="font-bold text-lg text-gray-700 dark:text-gray-100">
       Histórico de Questões
     </h3>
 
@@ -783,7 +783,7 @@ return [
         customInput={
           <button
             type="button"
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors bg-white dark:bg-gray-700 ${evolutionPreset === 'custom' ? 'border-gold-500 ring-2 ring-gold-500 text-gray-800 dark:text-gray-100' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300'}`}
+            className={`flex items-center gap-2 px-3 py-2 rounded-lg border text-sm font-medium transition-colors bg-white dark:bg-gray-700 ${evolutionPreset === 'custom' ? 'border-gold-500 ring-2 ring-gold-500 text-gray-700 dark:text-gray-100' : 'border-gray-300 dark:border-gray-600 text-gray-500 dark:text-gray-300'}`}
           >
             <span>
               {evolutionCustomStart && evolutionCustomEnd
@@ -835,7 +835,7 @@ return [
   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6 flex-shrink-0">
     <div className="bg-gray-50 dark:bg-gray-900/40 rounded-lg p-3 text-center">
       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Total de Resoluções</p>
-      <p className="text-xl font-bold text-gray-800 dark:text-gray-100 mt-1">{evolutionQuestionSummary.totalResolutions}</p>
+      <p className="text-xl font-bold text-gray-700 dark:text-gray-100 mt-1">{evolutionQuestionSummary.totalResolutions}</p>
     </div>
     <div className="bg-gray-50 dark:bg-gray-900/40 rounded-lg p-3 text-center">
       <p className="text-[11px] font-bold text-gray-400 uppercase tracking-wide">Resoluções Certas</p>
@@ -880,7 +880,7 @@ return [
 </div>
 
             <div className="bg-white dark:bg-gray-800 p-8 rounded-xl shadow-md h-[450px] flex flex-col overflow-hidden">
-  <h3 className="font-bold text-lg mb-6 flex-shrink-0">
+  <h3 className="font-bold text-lg mb-6 flex-shrink-0 text-gray-700 dark:text-gray-100">
     Histórico de Simulados
   </h3>
 

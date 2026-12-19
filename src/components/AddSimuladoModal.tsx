@@ -272,7 +272,7 @@ export default function AddSimuladoModal({ isOpen, onClose, initialSimulado }: A
                   
                   return (
                     <tr key={subject.name} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" style={{ borderLeft: `4px solid ${subject.color}` }}>
-                      <td className="py-3 px-4 font-medium text-gray-800 dark:text-gray-200">{subject.name}</td>
+                      <td className="py-3 px-4 font-medium text-gray-700 dark:text-gray-200">{subject.name}</td>
                       <td className="p-2"><input type="text" inputMode="decimal" value={weightInputs[index] ?? String(subject.weight)} onChange={(e) => handleWeightInputChange(index, e.target.value)} className="w-20 p-2 text-center bg-gray-50 dark:bg-gray-700 dark:text-gray-100 border-gold-500 dark:border-gold-700 border rounded-md focus:ring-2 focus:ring-gold-500 focus:border-gold-500" /></td>
                       <td className="p-2"><input type="number" value={subject.totalQuestions} onChange={(e) => handleSubjectChange(index, 'totalQuestions', e.target.value)} className="w-20 p-2 text-center bg-gray-50 dark:bg-gray-700 dark:text-gray-100 border-gold-500 dark:border-gold-700 border rounded-md focus:ring-2 focus:ring-gold-500 focus:border-gold-500" /></td>
                       <td className="p-2"><input type="number" value={subject.correct} onChange={(e) => handleSubjectChange(index, 'correct', e.target.value)} className="w-20 p-2 text-center bg-green-50 dark:bg-green-900/50 dark:text-gray-100 border-gold-500 dark:border-gold-700 border rounded-md focus:ring-2 focus:ring-green-500 focus:border-green-500" /></td>

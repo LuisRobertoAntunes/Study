@@ -129,7 +129,7 @@ const DonutChart: React.FC<DonutChartProps> = ({ cycle, size = 300, studyHours, 
         >
           <div className="flex items-center mb-2">
             <div style={{ width: '16px', height: '16px', backgroundColor: hoveredData.color, marginRight: '8px', borderRadius: '50%' }}></div>
-            <p className="font-bold text-gray-800">{hoveredData.subject}</p>
+            <p className="font-bold text-gray-700">{hoveredData.subject}</p>
           </div>
           <p className="text-sm text-gray-600">Duração: {hoveredData.duration} min</p>
         </div>

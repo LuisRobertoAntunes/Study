@@ -322,7 +322,7 @@ const HistoricoPage = () => {
         {/* Cabeçalho */}
         <div className="mb-6">
         <header className="flex justify-between items-center pt-4">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Histórico de Estudos</h1>
+          <h1 className="text-4xl font-bold text-gray-700 dark:text-gray-100">Histórico de Estudos</h1>
           <div className="flex items-center space-x-4">
             <button
               onClick={handleAddClick}
@@ -390,14 +390,14 @@ const HistoricoPage = () => {
                             className="px-6 py-4"
                             style={{ borderLeft: `5px solid ${subjectColorMap.get(record.subject) || '#94A3B8'}` }}
                           >
-                            <div className="text-sm font-medium text-gray-900 dark:text-gray-100 max-w-xs truncate">{record.subject}</div>
+                            <div className="text-sm font-medium text-gray-700 dark:text-gray-100 max-w-xs truncate">{record.subject}</div>
                             <div className="text-sm text-gray-500 dark:text-gray-400 max-w-xs whitespace-normal">{record.topic}</div>
                             {record.material && (
                               <div className="text-xs text-gray-400 dark:text-gray-500 max-w-xs whitespace-normal italic">{record.material}</div>
                             )}
                           </td>
-                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800 dark:text-gray-300">{formatTime(record.studyTime)}</td>
-                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-800 dark:text-gray-300">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-700 dark:text-gray-300">{formatTime(record.studyTime)}</td>
+                          <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-gray-700 dark:text-gray-300">
                             <span className="text-green-600 font-semibold">{record.questions?.correct || 0}</span> / <span className="text-red-600 font-semibold">{(record.questions?.total || 0) - (record.questions?.correct || 0)}</span>
                           </td>
                           <td className="px-6 py-4 whitespace-nowrap text-center text-sm">

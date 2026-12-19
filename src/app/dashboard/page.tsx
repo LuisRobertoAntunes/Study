@@ -123,7 +123,7 @@ const StudyConsistencyTracker = ({
     <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6">
       <div className="flex justify-between items-center mb-4">
         <div>
-          <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">CONSTÂNCIA NOS ESTUDOS</h2>
+          <h2 className="text-xl font-bold text-gray-700 dark:text-gray-100">CONSTÂNCIA NOS ESTUDOS</h2>
           <p className="text-gray-600 dark:text-gray-300">Você está há <span className="font-bold text-gold-500">{consecutiveDays}</span> dias sem falhar!</p>
         </div>
         <div className="flex items-center space-x-2">
@@ -197,7 +197,7 @@ const WeeklyStudyGoals = ({ currentHours, goalHours, currentQuestions, goalQuest
 
   return (
     <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6">
-      <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">METAS DE ESTUDO SEMANAL</h2>
+      <h2 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">METAS DE ESTUDO SEMANAL</h2>
       <div className="space-y-4">
         {/* Barra de Horas */}
         <div>
@@ -289,7 +289,7 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12">
       <div className="mb-6">
         <header className="flex justify-between items-center pt-4">
-          <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Dashboard</h1>
+          <h1 className="text-4xl font-bold text-gray-700 dark:text-gray-100">Dashboard</h1>
           <div className="flex items-center space-x-4">
             <button
               onClick={handleAddClick}
@@ -378,7 +378,7 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-6 gap-6 w-full mt-6">
         <div className="bg-white dark:bg-gray-800 shadow-lg rounded-lg p-6 md:col-span-4 flex flex-col">
-          <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Painel de Desempenho</h2>
+          <h2 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">Painel de Desempenho</h2>
           <div className="overflow-x-auto overflow-y-auto flex-1">
             <table className="min-w-full bg-white dark:bg-gray-800 table-fixed">
               <thead className="bg-gray-100 dark:bg-gray-900">
@@ -407,7 +407,7 @@ export default function DashboardPage() {
                   return (
                     <tr key={index} className="hover:bg-gray-50/60 dark:hover:bg-gray-700/40 transition-colors duration-200">
                       <td className="py-4 px-4 whitespace-nowrap max-w-sm">
-                        <span className="block overflow-hidden text-ellipsis font-medium text-gray-800 dark:text-gray-200">{subjectName}</span>
+                        <span className="block overflow-hidden text-ellipsis font-medium text-gray-700 dark:text-gray-200">{subjectName}</span>
                       </td>
                       <td className="py-4 px-4 text-center text-gray-600 dark:text-gray-300">{formatHours(subjectStats.totalStudyTime)}</td>
                       <td className="py-4 px-4 text-center">

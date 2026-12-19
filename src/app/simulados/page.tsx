@@ -115,7 +115,7 @@ export default function SimuladosPage() {
         <div className="max-w-7xl mx-auto">
           {/* Cabeçalho */}
           <header className="flex justify-between items-center mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-800 dark:text-gray-100">Simulados</h1>
+            <h1 className="text-3xl sm:text-4xl font-bold text-gray-700 dark:text-gray-100">Simulados</h1>
             <div className="flex items-center space-x-2 sm:space-x-4">
               <button
                 onClick={handleOpenModal}
@@ -159,7 +159,7 @@ export default function SimuladosPage() {
                         <p className="text-xl font-bold text-red-500">{erros}</p>
                       </div>
                       <div className="bg-gray-100 dark:bg-gray-700 p-2 rounded-full flex items-center justify-center w-14 h-14 mx-auto">
-                        <p className="text-2xl font-bold text-gray-800 dark:text-gray-100">{percentual}%</p>
+                        <p className="text-2xl font-bold text-gray-700 dark:text-gray-100">{percentual}%</p>
                       </div>
                     </div>
                   </div>

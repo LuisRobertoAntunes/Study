@@ -68,7 +68,7 @@ export default function AppVersionFooter() {
                   <FaExclamationTriangle className="h-6 w-6 text-red-600 dark:text-red-400" aria-hidden="true" />
                 </div>
                 <div className="ml-4 w-full text-left">
-                  <h3 className="text-lg font-bold leading-6 text-gray-900 dark:text-gray-100">
+                  <h3 className="text-lg font-bold leading-6 text-gray-700 dark:text-gray-100">
                     Deseja Atualizar?
                   </h3>
                   <p className="mt-2 text-sm text-gray-600 dark:text-gray-300">

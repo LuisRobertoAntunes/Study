@@ -460,7 +460,7 @@ export default function PlanoDetalhes() {
               <div className="absolute top-4 right-4 flex space-x-2">
                 <button
                   onClick={handleEditPlan}
-                  className="text-gray-500 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-100 p-2 rounded-full hover:bg-gray-100 transition-colors"
+                  className="text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-100 p-2 rounded-full hover:bg-gray-100 transition-colors"
                   title="Editar Plano"
                 >
                   <FaEdit size={20} />
@@ -547,21 +547,21 @@ export default function PlanoDetalhes() {
                   onMouseLeave={() => setHoveredSubjectIndex(null)}
                 >
                   <div className="flex flex-col items-start gap-2 mb-3 min-w-0">
-                    <h3 className="w-full min-w-0 text-2xl font-bold text-gray-800 dark:text-gray-100 break-words" key={`subject-title-${subjectIndex}`}>
+                    <h3 className="w-full min-w-0 text-2xl font-bold text-gray-700 dark:text-gray-100 break-words" key={`subject-title-${subjectIndex}`}>
                       {subject.subject}
                     </h3>
                   </div>
                   <div className="flex justify-around items-center w-full text-center mb-4">
                     <div className="flex flex-col items-center">
-                      <span className="text-xl font-bold text-gray-800 dark:text-gray-100">{stats.studiedTopics}</span>
+                      <span className="text-xl font-bold text-gray-700 dark:text-gray-100">{stats.studiedTopics}</span>
                       <span className="text-xs text-gray-600 dark:text-gray-300">Tópicos Estudados</span>
                     </div>
                     <div className="flex flex-col items-center">
-                      <span className="text-xl font-bold text-gray-800 dark:text-gray-100">{stats.totalTopics}</span>
+                      <span className="text-xl font-bold text-gray-700 dark:text-gray-100">{stats.totalTopics}</span>
                       <span className="text-xs text-gray-600 dark:text-gray-300">Tópicos Totais</span>
                     </div>
                     <div className="flex flex-col items-center">
-                      <span className="text-xl font-bold text-gray-800 dark:text-gray-100">{stats.totalQuestions}</span>
+                      <span className="text-xl font-bold text-gray-700 dark:text-gray-100">{stats.totalQuestions}</span>
                       <span className="text-xs text-gray-600 dark:text-gray-300">Questões Resolvidas</span>
                     </div>
                   </div>
@@ -576,14 +576,14 @@ export default function PlanoDetalhes() {
                   >
                     <button
                       onClick={() => router.push(`/materias/${encodeURIComponent(subject.subject)}?plan=${fileName}${planData.banca ? `&banca=${encodeURIComponent(planData.banca)}` : ''}`)}
-                      className="bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 p-3 rounded-full hover:bg-gray-200 transition-colors shadow-md"
+                      className="bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-100 p-3 rounded-full hover:bg-gray-200 transition-colors shadow-md"
                       title="Visualizar"
                     >
                       <FaEye size={20} />
                     </button>
                     <button
                       onClick={() => handleEditSubject(subject)}
-                      className="bg-white dark:bg-gray-700 text-gray-800 dark:text-gray-100 p-3 rounded-full hover:bg-gray-200 transition-colors shadow-md"
+                      className="bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-100 p-3 rounded-full hover:bg-gray-200 transition-colors shadow-md"
                       title="Editar Disciplina"
                     >
                       <FaEdit size={20} />

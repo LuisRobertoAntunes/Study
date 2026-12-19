@@ -197,7 +197,7 @@ export default function Planos() {
           <div className="w-full">
             <div className="mb-6">
               <header className="flex items-center pt-4">
-                <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Meus Planos de Estudo</h1>
+                <h1 className="text-4xl font-bold text-gray-700 dark:text-gray-100">Meus Planos de Estudo</h1>
               </header>
               <hr className="mt-2 mb-6 border-gray-300 dark:border-gray-700" />
             </div>
@@ -213,7 +213,7 @@ export default function Planos() {
                         <FaFileAlt size={48} />
                       </div>
                     )}
-                    <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">{plan.name}</h2>
+                    <h2 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-2">{plan.name}</h2>
                     {plan.banca && <p className="text-gray-600 dark:text-gray-300 text-sm">Banca: <span className="font-semibold">{plan.banca}</span></p>}
                     <p className="text-gray-600 dark:text-gray-300 text-sm">Matérias: <span className="font-semibold">{plan.subjectCount}</span></p>
                     <p className="text-gray-600 dark:text-gray-300 text-sm">Tópicos: <span className="font-semibold">{plan.topicCount}</span></p>

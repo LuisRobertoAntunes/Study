@@ -95,7 +95,7 @@ const SortableSubjectRow: React.FC<SortableSubjectRowProps> = ({ subjectId, subj
           <FaGripVertical aria-hidden="true" />
         </button>
         <span className="shrink-0 text-sm font-semibold text-gray-500 dark:text-gray-400">{index + 1}.</span>
-        <span className="truncate text-lg font-semibold text-gray-800 dark:text-gray-100">{subjectName}</span>
+        <span className="truncate text-lg font-semibold text-gray-700 dark:text-gray-100">{subjectName}</span>
       </div>
       <div className="ml-2 flex shrink-0 items-center gap-1">
         <button
@@ -522,17 +522,17 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
       case 0:
         return (
           <div className="text-center bg-white dark:bg-gray-800 p-8 rounded-lg">
-            <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">{isEditing ? 'Editar Ciclo de Estudos' : 'Criar Novo Ciclo de Estudos'}</h2>
+            <h2 className="text-3xl font-bold text-gray-700 dark:text-gray-100 mb-2">{isEditing ? 'Editar Ciclo de Estudos' : 'Criar Novo Ciclo de Estudos'}</h2>
             <p className="text-gray-600 dark:text-gray-300 mb-8">Escolha como você prefere montar seu plano de estudos.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div onClick={() => setModalStep(1)} className="group border-2 border-gray-200 hover:border-gold-500 p-6 rounded-lg cursor-pointer transition-all duration-300 transform hover:scale-105 dark:border-gray-700 dark:hover:border-gold-400">
                 <FaMagic className="text-4xl text-gold-500 mx-auto mb-4 transition-transform duration-300 group-hover:rotate-12 dark:text-gold-400" />
-                <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Modo Guiado</h3>
+                <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-2">Modo Guiado</h3>
                 <p className="text-gray-600 dark:text-gray-300 text-sm">Nós guiaremos você passo a passo para criar um plano otimizado e personalizado.</p>
               </div>
               <div onClick={() => setModalStep(4)} className="group border-2 border-gray-200 hover:border-gold-500 p-6 rounded-lg cursor-pointer transition-all duration-300 transform hover:scale-105 dark:border-gray-700 dark:hover:border-gold-400">
                 <FaTools className="text-4xl text-gold-500 mx-auto mb-4 transition-transform duration-300 group-hover:rotate-12 dark:text-gold-400" />
-                <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-2">Modo Manual</h3>
+                <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-2">Modo Manual</h3>
                 <p className="text-gray-600 dark:text-gray-300 text-sm">Crie seu ciclo de estudos adicionando sessões de estudo uma a uma.</p>
               </div>
             </div>
@@ -544,7 +544,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
         );
         return (
           <div className="bg-white dark:bg-gray-800 p-8 rounded-lg">
-            <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">Selecione as Matérias</h2>
+            <h2 className="text-3xl font-bold text-gray-700 dark:text-gray-100 mb-2">Selecione as Matérias</h2>
             <p className="text-gray-600 dark:text-gray-300 mb-6">Clique nas matérias que você deseja incluir no seu ciclo de estudos.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8" style={{ minHeight: '400px' }}>
               <div className="flex flex-col">
@@ -559,7 +559,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                     placeholder="Buscar matéria..."
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
+                    className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
                   />
                 </div>
                 <div className="flex items-center mb-3 pl-1">
@@ -588,7 +588,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                       key={s.id}
                       onClick={() => handleSubjectSelect(s.id)}
                       className={`p-3 rounded-lg cursor-pointer transition-all duration-200 flex justify-between items-center ${selectedSubjectIds.includes(s.id) ? 'bg-gold-100 text-gold-800 font-semibold dark:bg-gold-800 dark:text-gold-100' : 'bg-gray-100 hover:bg-gray-200 dark:bg-gray-700 dark:hover:bg-gray-600 dark:text-gray-100'}`}>
-                      <span className="text-gray-800">{s.subject}</span>
+                      <span className="text-gray-700">{s.subject}</span>
                       {selectedSubjectIds.includes(s.id) && <FaCheckCircle className="text-gold-500 dark:text-gold-400" />}
                     </div>
                   ))}
@@ -632,7 +632,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
               </div>
             </div>
             <div className="flex justify-between mt-8">
-              <button onClick={isEditing ? onClose : () => setModalStep(0)} className="px-6 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">Voltar</button>
+              <button onClick={isEditing ? onClose : () => setModalStep(0)} className="px-6 py-2 bg-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">Voltar</button>
               <button onClick={() => setModalStep(2)} className="px-6 py-2 bg-gold-500 text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors dark:bg-gold-600 dark:hover:bg-gold-700" disabled={selectedSubjectIds.length === 0}>Avançar</button>
             </div>
           </div>
@@ -653,7 +653,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
         return (
           <div className="bg-white dark:bg-gray-800 p-8 rounded-lg">
             <div className="flex justify-between items-center mb-2">
-              <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100">Ajuste de Peso das Matérias</h2>
+              <h2 className="text-3xl font-bold text-gray-700 dark:text-gray-100">Ajuste de Peso das Matérias</h2>
               <button
                 onClick={handleCalculateWeights}
                 className="relative flex items-center px-4 py-2 bg-gold-600 text-white font-semibold rounded-lg hover:bg-gold-700 transition-all duration-300 overflow-hidden group"
@@ -674,7 +674,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                   if (!subject) return null;
                   return (
                     <div key={subjectId} className="p-4 bg-gray-50 rounded-lg border border-gray-200 dark:bg-gray-700 dark:border-gray-600 relative">
-                      <h3 className="font-bold text-lg text-gray-800 dark:text-gray-100 mb-3">{subject.subject}</h3>
+                      <h3 className="font-bold text-lg text-gray-700 dark:text-gray-100 mb-3">{subject.subject}</h3>
                       <div className="flex justify-between items-center mb-2">
                         <label className="text-sm font-medium text-gray-700 dark:text-gray-100">Importância</label>
                         <StarRating
@@ -719,7 +719,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                           <span className="w-3 h-3 rounded-full mr-2" style={{ backgroundColor: subject.color }}></span>
                           <span className="text-gray-700 dark:text-gray-100">{subject.subject}</span>
                         </div>
-                        <span className="font-bold text-gray-800 dark:text-gray-100">{percentage}%</span>
+                        <span className="font-bold text-gray-700 dark:text-gray-100">{percentage}%</span>
                       </div>
                     );
                   })}
@@ -727,7 +727,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
               </div>
             </div>
             <div className="flex justify-between mt-8">
-              <button onClick={() => setModalStep(1)} className="px-6 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">Voltar</button>
+              <button onClick={() => setModalStep(1)} className="px-6 py-2 bg-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">Voltar</button>
               <button onClick={() => setModalStep(3)} className="px-6 py-2 bg-gold-500 text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors dark:bg-gold-600 dark:hover:bg-gold-700">Avançar</button>
             </div>
           </div>
@@ -735,7 +735,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
       case 3:
         return (
           <div className="bg-white dark:bg-gray-800 p-8 rounded-lg">
-            <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">Planejamento Semanal</h2>
+            <h2 className="text-3xl font-bold text-gray-700 dark:text-gray-100 mb-2">Planejamento Semanal</h2>
             <p className="text-gray-600 dark:text-gray-300 mb-8">Defina a estrutura do seu ciclo de estudos semanal.</p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
               <div className="space-y-6">
@@ -750,7 +750,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                     name="weeklyHours"
                     value={studyHours}
                     onChange={(e) => setStudyHours(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
                     placeholder="Ex: 40"
                   />
                 </div>
@@ -765,7 +765,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                     name="weeklyQuestions"
                     value={weeklyQuestionsGoal}
                     onChange={(e) => setWeeklyQuestionsGoal(e.target.value)}
-                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
+                    className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
                     placeholder="Ex: 250"
                   />
                 </div>
@@ -782,7 +782,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                       placeholder="Mínimo"
                       value={minSession}
                       onChange={(e) => setMinSession(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
                     />
                     <span className="text-gray-500 font-bold dark:text-gray-400">-</span>
                     <input
@@ -792,7 +792,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                       placeholder="Máximo"
                       value={maxSession}
                       onChange={(e) => setMaxSession(e.target.value)}
-                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
+                      className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
                     />
                   </div>
                 </div>
@@ -827,7 +827,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
               </div>
             </div>
             <div className="flex justify-between mt-8">
-              <button onClick={() => setModalStep(2)} className="px-6 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">Voltar</button>
+              <button onClick={() => setModalStep(2)} className="px-6 py-2 bg-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">Voltar</button>
               <button onClick={handleGenerateCycle} className="px-6 py-2 bg-gold-500 text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors dark:bg-gold-600 dark:hover:bg-gold-700">Gerar Ciclo</button>
             </div>
           </div>
@@ -838,7 +838,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
 
         return (
           <div className="bg-white dark:bg-gray-800 p-8 rounded-lg">
-            <h2 className="text-3xl font-bold text-gray-800 dark:text-gray-100 mb-2">{isEditing ? 'Edição Manual do Ciclo' : 'Criação Manual do Ciclo'}</h2>
+            <h2 className="text-3xl font-bold text-gray-700 dark:text-gray-100 mb-2">{isEditing ? 'Edição Manual do Ciclo' : 'Criação Manual do Ciclo'}</h2>
             <p className="text-gray-600 dark:text-gray-300 mb-6">Revise as sessões existentes ou adicione novas sessões ao seu ciclo.</p>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
@@ -851,7 +851,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                       onClick={() => setIsManualSubjectDropdownOpen(!isManualSubjectDropdownOpen)}
                       className="mt-1 block w-full pl-3 pr-10 py-2 text-left text-base border-2 border-gray-300 focus:outline-none focus:ring-gold-500 focus:border-gold-500 sm:text-sm rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
                     >
-                      <span className="block truncate text-gray-900">{selectedManualSubject?.subject || 'Selecione uma matéria'}</span>
+                      <span className="block truncate text-gray-700">{selectedManualSubject?.subject || 'Selecione uma matéria'}</span>
                       <span className="pointer-events-none absolute inset-y-0 right-0 flex items-center pr-2">
                         <svg className="h-5 w-5 text-gray-400 dark:text-gray-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
                           <path fillRule="evenodd" d="M10 3a.75.75 0 01.53.22l3.5 3.5a.75.75 0 01-1.06 1.06L10 4.81 6.53 8.28a.75.75 0 01-1.06-1.06l3.5-3.5A.75.75 0 0110 3zm-3.72 9.53a.75.75 0 011.06 0L10 15.19l2.67-2.66a.75.75 0 111.06 1.06l-3.5 3.5a.75.75 0 01-1.06 0l-3.5-3.5a.75.75 0 010-1.06z" clipRule="evenodd" />
@@ -867,7 +867,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                               setNewManualSessionSubjectId(s.id);
                               setIsManualSubjectDropdownOpen(false);
                             }}
-                            className="text-gray-900 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:text-gray-100 dark:hover:bg-gold-800"
+                            className="text-gray-700 cursor-pointer select-none relative py-2 pl-3 pr-9 hover:bg-gold-100 dark:text-gray-100 dark:hover:bg-gold-800"
                           >
                             <span className="block whitespace-normal">{s.subject}</span>
                           </div>
@@ -893,7 +893,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                   id="manualDuration"
                   value={newManualSessionDuration}
                   onChange={(e) => setNewManualSessionDuration(e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 sm:text-sm text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
+                  className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 sm:text-sm text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
                   placeholder="Ex: 60"
                   min="1"
                 />
@@ -906,14 +906,14 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
               Adicionar Sessão
             </button>
 
-            <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Sessões Adicionadas ({manualStudySessions.length})</h3>
+            <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">Sessões Adicionadas ({manualStudySessions.length})</h3>
             <div className="space-y-3 overflow-y-auto pr-2" style={{ maxHeight: '300px' }}>
               {manualStudySessions.length > 0 ? (
                 manualStudySessions.map((session, index) => (
                   <div key={session.id} className="flex justify-between items-stretch p-3 bg-gray-50 rounded-lg shadow-sm dark:bg-gray-700">
                     <div className="flex items-center">
                       <span className="w-3 h-3 rounded-full mr-3" style={{ backgroundColor: session.color }}></span>
-                      <span className="font-semibold text-gray-800 dark:text-gray-100">{session.subject}</span>
+                      <span className="font-semibold text-gray-700 dark:text-gray-100">{session.subject}</span>
                       <span className="ml-4 text-gray-700 dark:text-gray-100">{session.duration} min</span>
                     </div>
                     <div className="flex items-center space-x-2">
@@ -939,7 +939,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                     <FaClock className="mr-3 text-gold-500 dark:text-gold-400" />
                   Total do ciclo
                   </label>
-                <p className="text-2xl font-bold text-gray-800 dark:text-gray-100">{(totalManualDuration / 60).toFixed(1)}h</p>
+                <p className="text-2xl font-bold text-gray-700 dark:text-gray-100">{(totalManualDuration / 60).toFixed(1)}h</p>
               </div>
               <div>
                 <label htmlFor="manualWeeklyQuestions" className="block text-lg font-semibold text-gray-700 mb-2 flex items-center">
@@ -952,7 +952,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
                   name="manualWeeklyQuestions"
                   value={weeklyQuestionsGoal}
                   onChange={(e) => setWeeklyQuestionsGoal(e.target.value)}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-gold-500 focus:border-gold-500 sm:text-sm text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
+                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-gold-500 focus:border-gold-500 sm:text-sm text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400"
                   placeholder="Ex: 250"
                 />
               </div>
@@ -977,7 +977,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
             </div>
 
             <div className="flex justify-between mt-8">
-              <button onClick={() => setModalStep(0)} className="px-6 py-2 bg-gray-300 text-gray-800 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">Voltar</button>
+              <button onClick={() => setModalStep(0)} className="px-6 py-2 bg-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-400 transition-colors dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600">Voltar</button>
               <button onClick={handleSaveManualCycle} className="px-6 py-2 bg-gold-500 text-white font-semibold rounded-lg hover:bg-gold-600 transition-colors dark:bg-gold-600 dark:hover:bg-gold-700">Salvar Ciclo</button>
             </div>
           </div>
@@ -992,7 +992,7 @@ const CycleCreationModal: React.FC<CycleCreationModalProps> = ({ isOpen, onClose
   return (
     <div className="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center z-50">
       <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 md:p-8 rounded-xl shadow-2xl max-w-4xl w-full mx-4 relative transform transition-all duration-300 ease-out scale-95 hover:scale-100">
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-800 transition-colors z-10 dark:text-gray-400 dark:hover:text-gray-100">
+        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-gray-700 transition-colors z-10 dark:text-gray-400 dark:hover:text-gray-100">
           <FaTimes className="text-2xl" />
         </button>
         {renderModalContent()}

@@ -88,7 +88,7 @@ const ImportGuideForm = ({ onCreatePlan }: { onCreatePlan: () => void }) => {
 
   return (
     <div className="bg-white dark:bg-gray-800 p-6 rounded-lg shadow-md mb-8">
-      <h2 className="text-2xl font-bold text-gray-800 dark:text-gray-100 mb-4">Importar Guia de Estudo do Tec</h2>
+      <h2 className="text-2xl font-bold text-gray-700 dark:text-gray-100 mb-4">Importar Guia de Estudo do Tec</h2>
       <form onSubmit={handleSubmit}>
         <div className="flex flex-col sm:flex-row gap-4">
           <input
@@ -96,7 +96,7 @@ const ImportGuideForm = ({ onCreatePlan }: { onCreatePlan: () => void }) => {
             value={guideUrl}
             onChange={(e) => setGuideUrl(e.target.value)}
             placeholder="Cole a URL do guia do Tec Concursos aqui"
-            className="flex-grow px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:dark:border-gray-600 dark:focus:ring-gold-400"
+            className="flex-grow px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:dark:border-gray-600 dark:focus:ring-gold-400"
             disabled={isLoading}
           />
 
@@ -160,7 +160,7 @@ const ImportGuideForm = ({ onCreatePlan }: { onCreatePlan: () => void }) => {
 
       {isJsonVisible && (
         <div className="mt-4">
-          <label htmlFor="plan-json-content" className="mb-2 block font-semibold text-gray-800 dark:text-gray-100">Conteúdo JSON do plano</label>
+          <label htmlFor="plan-json-content" className="mb-2 block font-semibold text-gray-700 dark:text-gray-100">Conteúdo JSON do plano</label>
           <textarea
             id="plan-json-content"
             value={jsonText}
@@ -168,7 +168,7 @@ const ImportGuideForm = ({ onCreatePlan }: { onCreatePlan: () => void }) => {
             placeholder="Cole aqui o conteúdo do arquivo JSON do plano"
             rows={8}
             disabled={isLoading}
-            className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-900 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400 font-mono text-sm"
+            className="w-full px-4 py-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-gold-500 text-gray-700 dark:bg-gray-700 dark:text-gray-100 dark:border-gray-600 dark:focus:ring-gold-400 font-mono text-sm"
           />
           <button
             type="button"

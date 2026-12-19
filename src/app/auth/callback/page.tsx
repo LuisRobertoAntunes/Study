@@ -30,7 +30,7 @@ export default function AuthCallbackPage() {
   return (
     <main className="flex min-h-[60vh] items-center justify-center p-6">
       <section className="w-full max-w-md rounded-2xl border border-gray-200 bg-white p-6 text-center shadow-sm dark:border-gray-700 dark:bg-gray-800">
-        <h1 className="text-xl font-bold text-gray-900 dark:text-gray-100">Concluindo o login</h1>
+        <h1 className="text-xl font-bold text-gray-700 dark:text-gray-100">Concluindo o login</h1>
         {error ? (
           <>
             <p className="mt-3 break-words text-sm text-red-700 dark:text-red-300" role="alert">{error}</p>

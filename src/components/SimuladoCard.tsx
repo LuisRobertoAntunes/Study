@@ -77,7 +77,7 @@ export default function SimuladoCard({ simulado, onEdit, onDelete }: SimuladoCar
           </div>
           {/* Porcentagem Geral */}
           <div className="bg-gray-100 dark:bg-gray-700 p-2 rounded-full flex items-center justify-center w-12 h-12">
-            <p className="text-sm font-bold text-gray-800 dark:text-gray-100">{overallPercentage.toFixed(0)}%</p>
+            <p className="text-sm font-bold text-gray-700 dark:text-gray-100">{overallPercentage.toFixed(0)}%</p>
           </div>
         </div>
 
@@ -120,7 +120,7 @@ export default function SimuladoCard({ simulado, onEdit, onDelete }: SimuladoCar
 
                     return (
                       <tr key={index} className="hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors" style={{ borderLeft: `4px solid ${subject.color}` }}>
-                        <td className="py-2 px-3 text-sm font-medium text-gray-800 dark:text-gray-100">{subject.subjectName}</td>
+                        <td className="py-2 px-3 text-sm font-medium text-gray-700 dark:text-gray-100">{subject.subjectName}</td>
                         <td className="py-2 px-3 text-center text-sm text-gray-700 dark:text-gray-200">{subject.weight}</td>
                         <td className="py-2 px-3 text-center text-sm text-green-600 font-semibold">{subject.correct}</td>
                         <td className="py-2 px-3 text-center text-sm text-red-600 font-semibold">{subject.incorrect}</td>

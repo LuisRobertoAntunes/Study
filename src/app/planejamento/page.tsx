@@ -89,7 +89,7 @@ const DonutChart = ({ cycle, size = 300, remainingMinutes, hoveredSession, setHo
           key: `progress-${session.id}`,
           strokeDasharray: `${progressSegmentLength} ${progressCircumference - progressSegmentLength}`,
           strokeDashoffset: progressOffset,
-          color: isCompleted ? '#eab308' : 'transparent',
+          color: isCompleted ? '#22C55E' : 'transparent',
         },
       };
     });
@@ -145,7 +145,7 @@ const DonutChart = ({ cycle, size = 300, remainingMinutes, hoveredSession, setHo
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 p-3 bg-white dark:bg-gray-800 rounded-lg shadow-lg pointer-events-none">
           <div className="flex items-center mb-2">
             <div style={{ width: '16px', height: '16px', backgroundColor: hoveredData.color, marginRight: '8px', borderRadius: '50%' }}></div>
-            <p className="font-bold text-gray-800 dark:text-gray-100">{hoveredData.subject}</p>
+            <p className="font-bold text-gray-700 dark:text-gray-100">{hoveredData.subject}</p>
           </div>
           <p className="text-sm text-gray-600 dark:text-gray-300">Duração: {hoveredData.duration} min</p>
         </div>
@@ -199,7 +199,7 @@ const SortableItem = ({
       <div style={{ backgroundColor: session.color }} className="w-2 rounded-l-md"></div>
       <div className="p-3 flex-grow flex flex-col">
         <div className="flex justify-between items-center w-full mb-2">
-          <span className="font-semibold text-gray-800 dark:text-gray-100">{session.subject}</span>
+          <span className="font-semibold text-gray-700 dark:text-gray-100">{session.subject}</span>
           <span className="text-sm text-gray-600 dark:text-gray-300">
             <span className="mr-1">🕒</span>{formatMinutesToHoursMinutes(currentProgress)}/{formatMinutesToHoursMinutes(session.duration)}
           </span>
@@ -570,7 +570,7 @@ export default function Planejamento() {
     return (
       <div className="min-h-screen bg-gray-100 p-4 pt-12 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-gray-800">Carregando Planejamento...</h1>
+          <h1 className="text-4xl font-bold text-gray-700">Carregando Planejamento...</h1>
         </div>
       </div>
     );
@@ -579,7 +579,7 @@ export default function Planejamento() {
   return (
     <div className="min-h-screen bg-gray-100 dark:bg-gray-900 p-4 pt-12">
       <header className="flex justify-between items-center pt-4 mb-6">
-        <h1 className="text-4xl font-bold text-gray-800 dark:text-gray-100">Planejamento</h1>
+        <h1 className="text-4xl font-bold text-gray-700 dark:text-gray-100">Planejamento</h1>
         {studyCycle && (
           <div className="flex items-center space-x-4">
             <button
@@ -752,7 +752,7 @@ export default function Planejamento() {
         </div>
       ) : (
         <div className="flex flex-col items-center justify-center min-h-[calc(100vh-150px)] bg-gray-50 dark:bg-gray-800 p-8 rounded-lg shadow-lg text-center">
-          <h2 className="text-4xl font-extrabold text-gray-900 dark:text-gray-100 mb-4">Bem-vindo ao Planejamento!</h2>
+          <h2 className="text-4xl font-extrabold text-gray-700 dark:text-gray-100 mb-4">Bem-vindo ao Planejamento!</h2>
           <p className="text-lg text-gray-700 dark:text-gray-300 mb-8 max-w-2xl">Crie e gerencie seus ciclos de estudos personalizados. Comece definindo suas matérias, horários e metas.</p>
           <button onClick={() => { setIsModalOpen(true); }} className="bg-gold-500 hover:bg-gold-600 text-white font-bold py-3 px-6 rounded-full shadow-xl text-lg transition-all duration-300 ease-in-out transform hover:scale-105">Começar Novo Ciclo de Estudos</button>
           {subjects.length === 0 && (

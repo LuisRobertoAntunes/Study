@@ -178,7 +178,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
         {/* Header */}
         <div className="flex justify-between items-center p-4 border-b border-gold-200 dark:border-gold-700">
           <h2 className="text-2xl font-bold text-gold-700 dark:text-gold-300">Filtros Avançados</h2>
-          <button onClick={onClose} className="text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-white transition-transform duration-200 hover:scale-125">
+          <button onClick={onClose} className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-white transition-transform duration-200 hover:scale-125">
             <FaTimes size={24} />
           </button>
         </div>
@@ -187,7 +187,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
         <div className="p-6 space-y-5 overflow-y-auto flex-grow">
 
           <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
-            <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Disciplina e Tópico</h3>
+            <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">Disciplina e Tópico</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="subject-filter" className="block text-lg font-medium text-gray-700 dark:text-gray-100 mb-2">Disciplina</label>
@@ -212,7 +212,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
           </section>
 
           <section className="p-3 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
-            <h3 className="text-lg font-bold text-gray-800 dark:text-gray-100 mb-3">Categoria</h3>
+            <h3 className="text-lg font-bold text-gray-700 dark:text-gray-100 mb-3">Categoria</h3>
             <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1">
                 {availableCategories?.map(category => (
                     <button
@@ -233,7 +233,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
-              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Período</h3>
+              <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">Período</h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <DatePicker
                   selected={startDate}
@@ -242,7 +242,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
                   startDate={startDate}
                   endDate={endDate}
                   placeholderText="Data de Início"
-                  className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-500 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-100"
                   dateFormat="dd/MM/yyyy"
                   wrapperClassName="w-full"
                   withPortal
@@ -255,7 +255,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
                   endDate={endDate}
                   minDate={startDate}
                   placeholderText="Data de Fim"
-                  className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-500 bg-white dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  className="w-full p-3 border border-gray-300 dark:border-gray-600 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-gold-500 bg-white dark:bg-gray-700 text-gray-700 dark:text-gray-100"
                   dateFormat="dd/MM/yyyy"
                   wrapperClassName="w-full"
                   withPortal
@@ -263,40 +263,40 @@ const FilterModal: React.FC<FilterModalProps> = ({
               </div>
             </section>
             <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
-              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Desempenho (%)</h3>
+              <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">Desempenho (%)</h3>
               <div className="flex items-center space-x-4">
                 <input
                   type="number"
                   placeholder="Mínimo"
                   value={minPerformance}
                   onChange={(e) => setMinPerformance(e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
                 />
                 <input
                   type="number"
                   placeholder="Máximo"
                   value={maxPerformance}
                   onChange={(e) => setMaxPerformance(e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
                 />
               </div>
             </section>
             <section className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg shadow-sm bg-gray-50 dark:bg-gray-700">
-              <h3 className="text-xl font-bold text-gray-800 dark:text-gray-100 mb-4">Duração (minutos)</h3>
+              <h3 className="text-xl font-bold text-gray-700 dark:text-gray-100 mb-4">Duração (minutos)</h3>
               <div className="flex items-center space-x-4">
                 <input
                   type="number"
                   placeholder="Mínimo"
                   value={minDuration}
                   onChange={(e) => setMinDuration(e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
                 />
                 <input
                   type="number"
                   placeholder="Máximo"
                   value={maxDuration}
                   onChange={(e) => setMaxDuration(e.target.value)}
-                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-900 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
+                  className="mt-1 block w-full border border-gray-300 dark:border-gray-600 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-gold-500 focus:border-gold-500 bg-white text-gray-700 dark:bg-gray-700 dark:text-gray-100 sm:text-sm"
                 />
               </div>
             </section>
@@ -305,7 +305,7 @@ const FilterModal: React.FC<FilterModalProps> = ({
 
         {/* Footer */}
         <div className="flex justify-end p-4 border-t border-gold-200 bg-gold-50/50 space-x-4 dark:border-gold-700 dark:bg-gold-900/50">
-          <button onClick={handleClear} className="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-6 rounded-lg dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200 transition-colors duration-200">
+          <button onClick={handleClear} className="bg-gray-300 hover:bg-gray-400 text-gray-700 font-bold py-2 px-6 rounded-lg dark:bg-gray-600 dark:hover:bg-gray-500 dark:text-gray-200 transition-colors duration-200">
             Limpar
           </button>
           <button onClick={handleApply} className="bg-gold-600 hover:bg-gold-700 text-white font-bold py-2 px-6 rounded-lg dark:bg-gold-700 dark:hover:bg-gold-800 transition-colors duration-200">

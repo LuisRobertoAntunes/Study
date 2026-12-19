@@ -11,7 +11,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ onOpenModal }) => {
   return (
     <div className="flex flex-col items-center justify-center h-full bg-gray-50 dark:bg-gray-900 p-8">
       <div className="text-center">
-        <h2 className="text-4xl font-bold text-gray-800 dark:text-gray-100 mb-4">Bem-vindo ao seu Planejador de Estudos!</h2>
+        <h2 className="text-4xl font-bold text-gray-700 dark:text-gray-100 mb-4">Bem-vindo ao seu Planejador de Estudos!</h2>
         <p className="text-lg text-gray-600 dark:text-gray-300 mb-8">Pronto para organizar sua rotina e alcançar seus objetivos? Crie um novo ciclo de estudos para começar.</p>
         <button 
           onClick={onOpenModal} 

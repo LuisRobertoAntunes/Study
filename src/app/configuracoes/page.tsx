@@ -58,13 +58,13 @@ export default function ConfiguracoesPage() {
         Voltar para minha conta
       </Link>
 
-      <div className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 text-gray-800 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 md:p-6">
+      <div className="flex items-center gap-4 rounded-xl border border-gray-100 bg-white p-5 text-gray-700 shadow-lg dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 md:p-6">
         <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full border-2 border-gold-400 bg-gold-50 text-2xl text-gold-500 dark:border-gold-500 dark:bg-slate-700 dark:text-gold-300">
           <FaCog aria-hidden="true" />
         </span>
         <div>
           <p className="mb-1 text-sm font-semibold uppercase tracking-wide text-gold-600 dark:text-gold-400">Preferências</p>
-          <h1 className="text-2xl font-bold text-gray-800 dark:text-slate-100 md:text-3xl">Configurações</h1>
+          <h1 className="text-2xl font-bold text-gray-700 dark:text-slate-100 md:text-3xl">Configurações</h1>
           <p className="mt-1 text-sm text-gray-600 dark:text-slate-300">Personalize a experiência do Study Desktop.</p>
         </div>
       </div>
@@ -72,7 +72,7 @@ export default function ConfiguracoesPage() {
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         <div className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 bg-white p-5 shadow-md dark:border-slate-700 dark:bg-slate-800">
         <div>
-          <strong className="mb-2 block text-base font-bold text-gray-800 dark:text-slate-100">Tema da interface</strong>
+          <strong className="mb-2 block text-base font-bold text-gray-700 dark:text-slate-100">Tema da interface</strong>
           <span className="block text-sm leading-6 text-gray-600 dark:text-slate-300">Alterne entre o modo claro e escuro.</span>
         </div>
         <ThemeToggleButton />
@@ -83,7 +83,7 @@ export default function ConfiguracoesPage() {
             <FaPaintBrush aria-hidden="true" />
           </span>
           <span>
-            <strong className="mb-1 block text-base font-bold text-gray-800 dark:text-slate-100">Alterar skin</strong>
+            <strong className="mb-1 block text-base font-bold text-gray-700 dark:text-slate-100">Alterar skin</strong>
             <span className="block text-sm leading-6 text-gray-600 dark:text-slate-300">Personalize a aparência do Study Desktop.</span>
           </span>
         </button>
@@ -94,7 +94,7 @@ export default function ConfiguracoesPage() {
               <FaBell aria-hidden="true" />
             </span>
             <span>
-              <strong className="mb-1 block text-base font-bold text-gray-800 dark:text-slate-100">Notificações</strong>
+              <strong className="mb-1 block text-base font-bold text-gray-700 dark:text-slate-100">Notificações</strong>
               <span className="block text-sm leading-6 text-gray-600 dark:text-slate-300">Escolha quais avisos deseja receber.</span>
             </span>
           </div>
@@ -102,7 +102,7 @@ export default function ConfiguracoesPage() {
             {notificationOptions.map(({ key, label, description }) => (
               <label key={key} className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-gray-100 p-3 transition hover:border-gold-300 dark:border-slate-700 dark:hover:border-gold-600">
                 <span>
-                  <strong className="block text-sm font-semibold text-gray-800 dark:text-slate-100">{label}</strong>
+                  <strong className="block text-sm font-semibold text-gray-700 dark:text-slate-100">{label}</strong>
                   <span className="block text-xs leading-5 text-gray-500 dark:text-slate-400">{description}</span>
                 </span>
                 <input type="checkbox" checked={notificationPreferences[key]} onChange={() => void handleNotificationToggle(key)} className="h-5 w-5 shrink-0 accent-gold-500" />
@@ -117,7 +117,7 @@ export default function ConfiguracoesPage() {
             <div className="mb-4 flex items-start justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gold-50 text-xl text-gold-600 dark:bg-slate-700 dark:text-gold-300"><FaPaintBrush aria-hidden="true" /></span>
-                <h2 id="skin-modal-title" className="text-xl font-bold text-gray-800 dark:text-slate-100">Em manutenção</h2>
+                <h2 id="skin-modal-title" className="text-xl font-bold text-gray-700 dark:text-slate-100">Em manutenção</h2>
               </div>
               <button type="button" onClick={() => setIsSkinModalOpen(false)} aria-label="Fechar" className="rounded-full p-2 text-gray-400 transition hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-slate-700 dark:hover:text-slate-200"><FaTimes /></button>
             </div>
