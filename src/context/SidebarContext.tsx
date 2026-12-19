@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface SidebarContextType {
   isSidebarExpanded: boolean;
@@ -11,10 +11,6 @@ const SidebarContext = createContext<SidebarContextType | undefined>(undefined);
 
 export const SidebarProvider = ({ children }: { children: ReactNode }) => {
   const [isSidebarExpanded, setIsSidebarExpanded] = useState(true);
-
-  useEffect(() => {
-    if (window.matchMedia('(max-width: 767px)').matches) setIsSidebarExpanded(false);
-  }, []);
 
   const toggleSidebar = () => {
     setIsSidebarExpanded(prevState => !prevState);
