@@ -1,4 +1,5 @@
 import type { ReviewRecord, StudyRecord } from '../context/DataContext';
+import { getPagesRead } from './studyMetrics';
 
 export type AchievementCategory = 'facil' | 'media' | 'dificil' | 'lendaria';
 export type AchievementIcon =
@@ -33,7 +34,9 @@ export type AchievementIcon =
   | 'folder'
   | 'chart'
   | 'target'
-  | 'wand';
+  | 'wand'
+  | 'pages'
+  | 'questions';
 
 export interface AchievementDefinition {
   id: string;
@@ -70,7 +73,9 @@ export type AchievementMetric =
   | 'studySubjects'
   | 'reviewCount'
   | 'reviewDays'
-  | 'streak';
+  | 'streak'
+  | 'pagesRead'
+  | 'questionsAnswered';
 
 export const ACHIEVEMENTS_STORAGE_KEY = 'studyAchievementsState';
 export const ACHIEVEMENTS_INITIALIZED_KEY = 'studyAchievementsInitialized';
@@ -98,6 +103,40 @@ const coreAchievementDefinitions: AchievementDefinition[] = [
   { id: 'one-thousand-sessions', name: 'Mente Incansável', description: 'Complete mil sessões de estudo.', icon: 'star', category: 'lendaria', target: 1000, metric: 'studySessions' },
   { id: 'one-thousand-reviews', name: 'Mestre Supremo das Revisões', description: 'Conclua mil revisões.', icon: 'crown', category: 'lendaria', target: 1000, metric: 'reviewCount' },
   { id: 'one-year-streak', name: 'O Ano Inteiro', description: 'Estude por 365 dias consecutivos.', icon: 'crown', category: 'lendaria', target: 365, metric: 'streak' },
+  { id: 'pages-read-10', name: '10 páginas lidas', description: 'Leia 10 páginas registradas nos seus estudos.', icon: 'pages', category: 'facil', target: 10, metric: 'pagesRead' },
+  { id: 'pages-read-25', name: '25 páginas lidas', description: 'Leia 25 páginas registradas nos seus estudos.', icon: 'pages', category: 'facil', target: 25, metric: 'pagesRead' },
+  { id: 'pages-read-50', name: '50 páginas lidas', description: 'Leia 50 páginas registradas nos seus estudos.', icon: 'pages', category: 'facil', target: 50, metric: 'pagesRead' },
+  { id: 'pages-read-75', name: '75 páginas lidas', description: 'Leia 75 páginas registradas nos seus estudos.', icon: 'pages', category: 'facil', target: 75, metric: 'pagesRead' },
+  { id: 'pages-read-100', name: '100 páginas lidas', description: 'Leia 100 páginas registradas nos seus estudos.', icon: 'pages', category: 'media', target: 100, metric: 'pagesRead' },
+  { id: 'pages-read-150', name: '150 páginas lidas', description: 'Leia 150 páginas registradas nos seus estudos.', icon: 'pages', category: 'media', target: 150, metric: 'pagesRead' },
+  { id: 'pages-read-200', name: '200 páginas lidas', description: 'Leia 200 páginas registradas nos seus estudos.', icon: 'pages', category: 'media', target: 200, metric: 'pagesRead' },
+  { id: 'pages-read-300', name: '300 páginas lidas', description: 'Leia 300 páginas registradas nos seus estudos.', icon: 'pages', category: 'media', target: 300, metric: 'pagesRead' },
+  { id: 'pages-read-450', name: '450 páginas lidas', description: 'Leia 450 páginas registradas nos seus estudos.', icon: 'pages', category: 'media', target: 450, metric: 'pagesRead' },
+  { id: 'pages-read-500', name: '500 páginas lidas', description: 'Leia 500 páginas registradas nos seus estudos.', icon: 'pages', category: 'dificil', target: 500, metric: 'pagesRead' },
+  { id: 'pages-read-750', name: '750 páginas lidas', description: 'Leia 750 páginas registradas nos seus estudos.', icon: 'pages', category: 'dificil', target: 750, metric: 'pagesRead' },
+  { id: 'pages-read-1000', name: '1.000 páginas lidas', description: 'Leia 1.000 páginas registradas nos seus estudos.', icon: 'pages', category: 'dificil', target: 1000, metric: 'pagesRead' },
+  { id: 'pages-read-1500', name: '1.500 páginas lidas', description: 'Leia 1.500 páginas registradas nos seus estudos.', icon: 'pages', category: 'dificil', target: 1500, metric: 'pagesRead' },
+  { id: 'pages-read-2000', name: '2.000 páginas lidas', description: 'Leia 2.000 páginas registradas nos seus estudos.', icon: 'pages', category: 'lendaria', target: 2000, metric: 'pagesRead' },
+  { id: 'pages-read-3000', name: '3.000 páginas lidas', description: 'Leia 3.000 páginas registradas nos seus estudos.', icon: 'pages', category: 'lendaria', target: 3000, metric: 'pagesRead' },
+  { id: 'pages-read-5000', name: '5.000 páginas lidas', description: 'Leia 5.000 páginas registradas nos seus estudos.', icon: 'pages', category: 'lendaria', target: 5000, metric: 'pagesRead' },
+  { id: 'pages-read-7500', name: '7.500 páginas lidas', description: 'Leia 7.500 páginas registradas nos seus estudos.', icon: 'pages', category: 'lendaria', target: 7500, metric: 'pagesRead' },
+  { id: 'pages-read-10000', name: '10.000 páginas lidas', description: 'Leia 10.000 páginas registradas nos seus estudos.', icon: 'pages', category: 'lendaria', target: 10000, metric: 'pagesRead' },
+  { id: 'questions-answered-25', name: '25 questões resolvidas', description: 'Resolva 25 questões nos seus estudos.', icon: 'questions', category: 'facil', target: 25, metric: 'questionsAnswered' },
+  { id: 'questions-answered-50', name: '50 questões resolvidas', description: 'Resolva 50 questões nos seus estudos.', icon: 'questions', category: 'facil', target: 50, metric: 'questionsAnswered' },
+  { id: 'questions-answered-100', name: '100 questões resolvidas', description: 'Resolva 100 questões nos seus estudos.', icon: 'questions', category: 'facil', target: 100, metric: 'questionsAnswered' },
+  { id: 'questions-answered-150', name: '150 questões resolvidas', description: 'Resolva 150 questões nos seus estudos.', icon: 'questions', category: 'media', target: 150, metric: 'questionsAnswered' },
+  { id: 'questions-answered-200', name: '200 questões resolvidas', description: 'Resolva 200 questões nos seus estudos.', icon: 'questions', category: 'media', target: 200, metric: 'questionsAnswered' },
+  { id: 'questions-answered-250', name: '250 questões resolvidas', description: 'Resolva 250 questões nos seus estudos.', icon: 'questions', category: 'media', target: 250, metric: 'questionsAnswered' },
+  { id: 'questions-answered-300', name: '300 questões resolvidas', description: 'Resolva 300 questões nos seus estudos.', icon: 'questions', category: 'media', target: 300, metric: 'questionsAnswered' },
+  { id: 'questions-answered-450', name: '450 questões resolvidas', description: 'Resolva 450 questões nos seus estudos.', icon: 'questions', category: 'dificil', target: 450, metric: 'questionsAnswered' },
+  { id: 'questions-answered-500', name: '500 questões resolvidas', description: 'Resolva 500 questões nos seus estudos.', icon: 'questions', category: 'dificil', target: 500, metric: 'questionsAnswered' },
+  { id: 'questions-answered-750', name: '750 questões resolvidas', description: 'Resolva 750 questões nos seus estudos.', icon: 'questions', category: 'dificil', target: 750, metric: 'questionsAnswered' },
+  { id: 'questions-answered-1000', name: '1.000 questões resolvidas', description: 'Resolva 1.000 questões nos seus estudos.', icon: 'questions', category: 'dificil', target: 1000, metric: 'questionsAnswered' },
+  { id: 'questions-answered-1500', name: '1.500 questões resolvidas', description: 'Resolva 1.500 questões nos seus estudos.', icon: 'questions', category: 'dificil', target: 1500, metric: 'questionsAnswered' },
+  { id: 'questions-answered-2000', name: '2.000 questões resolvidas', description: 'Resolva 2.000 questões nos seus estudos.', icon: 'questions', category: 'lendaria', target: 2000, metric: 'questionsAnswered' },
+  { id: 'questions-answered-3000', name: '3.000 questões resolvidas', description: 'Resolva 3.000 questões nos seus estudos.', icon: 'questions', category: 'lendaria', target: 3000, metric: 'questionsAnswered' },
+  { id: 'questions-answered-5000', name: '5.000 questões resolvidas', description: 'Resolva 5.000 questões nos seus estudos.', icon: 'questions', category: 'lendaria', target: 5000, metric: 'questionsAnswered' },
+  { id: 'questions-answered-10000', name: '10.000 questões resolvidas', description: 'Resolva 10.000 questões nos seus estudos.', icon: 'questions', category: 'lendaria', target: 10000, metric: 'questionsAnswered' },
 ];
 
 const generatedAchievementDefinitions: AchievementDefinition[] = [
@@ -281,9 +320,13 @@ export function calculateAchievementProgress(
   const studyMinutesByDate: Array<{ date: string; value: number }> = [];
   const sessionCountByDate: Array<{ date: string; value: number }> = [];
   const reviewCountByDate: Array<{ date: string; value: number }> = [];
+  const pagesReadByDate: Array<{ date: string; value: number }> = [];
+  const questionsAnsweredByDate: Array<{ date: string; value: number }> = [];
   let totalMinutes = 0;
   let totalSessions = 0;
   let totalReviews = 0;
+  let totalPagesRead = 0;
+  let totalQuestionsAnswered = 0;
 
   for (const record of orderedStudies) {
     const date = studyDate(record);
@@ -292,6 +335,12 @@ export function calculateAchievementProgress(
     totalSessions += 1;
     studyMinutesByDate.push({ date, value: totalMinutes });
     sessionCountByDate.push({ date, value: totalSessions });
+    totalPagesRead += Math.max(0, getPagesRead(record));
+    pagesReadByDate.push({ date, value: totalPagesRead });
+    const legacyQuestionTotal = (Number(record.correctQuestions) || 0) + (Number(record.incorrectQuestions) || 0);
+    const recordedQuestionTotal = Number(record.questions?.total) || 0;
+    totalQuestionsAnswered += Math.max(0, legacyQuestionTotal, recordedQuestionTotal);
+    questionsAnsweredByDate.push({ date, value: totalQuestionsAnswered });
   }
 
   for (const date of reviewDates) {
@@ -308,6 +357,8 @@ export function calculateAchievementProgress(
     reviewCount: totalReviews,
     reviewDays: distinctSortedDates(reviewDates).length,
     streak: streak.value,
+    pagesRead: totalPagesRead,
+    questionsAnswered: totalQuestionsAnswered,
   };
 
   return achievementDefinitions.map(definition => {
@@ -316,6 +367,10 @@ export function calculateAchievementProgress(
       calculatedUnlockDate = streak.value >= definition.target ? streak.date : undefined;
     } else if (definition.metric === 'studyMinutes') {
       calculatedUnlockDate = firstDateAtThreshold(studyMinutesByDate, definition.target);
+    } else if (definition.metric === 'pagesRead') {
+      calculatedUnlockDate = firstDateAtThreshold(pagesReadByDate, definition.target);
+    } else if (definition.metric === 'questionsAnswered') {
+      calculatedUnlockDate = firstDateAtThreshold(questionsAnsweredByDate, definition.target);
     } else if (definition.metric === 'studySessions') {
       calculatedUnlockDate = firstDateAtThreshold(sessionCountByDate, definition.target);
     } else if (definition.metric === 'reviewCount') {

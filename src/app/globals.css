@@ -86,9 +86,3 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .animate-achievement-in {
   animation: achievement-in 320ms ease-out both;
 }
-
-.pixel-icon {
-  image-rendering: pixelated;
-  filter: grayscale(1) contrast(1.25);
-  text-shadow: 1px 0 currentColor, 0 1px currentColor;
-}
