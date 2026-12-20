@@ -54,10 +54,10 @@ const categoryLabels: Record<AchievementCategory, string> = {
 };
 
 const categoryStyles: Record<AchievementCategory, string> = {
-  facil: 'border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300',
-  media: 'border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-500 dark:bg-slate-700 dark:text-slate-200',
-  dificil: 'border-purple-300 bg-purple-50 text-purple-700 dark:border-purple-700 dark:bg-purple-950/50 dark:text-purple-300',
-  lendaria: 'border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-500 dark:bg-amber-950/60 dark:text-amber-300',
+  facil: 'border-sky-400 bg-sky-50 text-sky-900 dark:border-sky-800 dark:bg-sky-950/40 dark:text-sky-300',
+  media: 'border-slate-400 bg-slate-100 text-slate-900 dark:border-slate-500 dark:bg-slate-700 dark:text-slate-200',
+  dificil: 'border-purple-400 bg-purple-50 text-purple-950 dark:border-purple-700 dark:bg-purple-950/50 dark:text-purple-300',
+  lendaria: 'border-amber-400 bg-amber-50 text-amber-950 dark:border-amber-500 dark:bg-amber-950/60 dark:text-amber-300',
 };
 
 const categoryAccentBarStyles: Record<AchievementCategory, string> = {
@@ -75,10 +75,10 @@ const categoryIconStyles: Record<AchievementCategory, string> = {
 };
 
 const categoryUnlockedBorderStyles: Record<AchievementCategory, string> = {
-  facil: 'border-sky-300 dark:border-sky-700',
-  media: 'border-slate-300 dark:border-slate-600',
-  dificil: 'border-purple-300 dark:border-purple-700',
-  lendaria: 'border-amber-300 dark:border-amber-600',
+  facil: 'border-sky-500 dark:border-sky-700',
+  media: 'border-slate-400 dark:border-slate-600',
+  dificil: 'border-purple-500 dark:border-purple-700',
+  lendaria: 'border-amber-500 dark:border-amber-600',
 };
 
 const categoryLockedIconStyles: Record<AchievementCategory, string> = {
@@ -153,23 +153,37 @@ function formatUnlockDate(date?: string): string {
 function formatProgress(achievement: AchievementProgress): string {
   const { target, metric } = achievement.definition;
   const value = achievement.progress;
-  if (metric === 'studyMinutes') {
-    const formatStudyTime = (minutes: number) => {
-      const hours = Math.floor(minutes / 60);
-      const remainingMinutes = minutes % 60;
-      if (hours === 0) return `${numberFormat.format(minutes)}min`;
-      if (remainingMinutes === 0) return `${numberFormat.format(hours)}h`;
-      return `${numberFormat.format(hours)}h ${numberFormat.format(remainingMinutes)}min`;
-    };
-    return `${formatStudyTime(value)} / ${formatStudyTime(target)}`;
+  const formattedValue = numberFormat.format(value);
+  const formattedTarget = numberFormat.format(target);
+
+  switch (metric) {
+    case 'studyMinutes': {
+      const formatStudyTime = (minutes: number) => {
+        const hours = Math.floor(minutes / 60);
+        const remainingMinutes = minutes % 60;
+        if (hours === 0) return `${numberFormat.format(minutes)}min`;
+        if (remainingMinutes === 0) return `${numberFormat.format(hours)}h`;
+        return `${numberFormat.format(hours)}h ${numberFormat.format(remainingMinutes)}min`;
+      };
+      return `${formatStudyTime(value)} / ${formatStudyTime(target)} de estudo`;
+    }
+    case 'studySessions':
+      return `${formattedValue} / ${formattedTarget} sessões de estudo`;
+    case 'studyDays':
+      return `${formattedValue} / ${formattedTarget} dias de estudo`;
+    case 'streak':
+      return `${formattedValue} / ${formattedTarget} dias consecutivos`;
+    case 'studySubjects':
+      return `${formattedValue} / ${formattedTarget} matérias estudadas`;
+    case 'reviewCount':
+      return `${formattedValue} / ${formattedTarget} revisões concluídas`;
+    case 'reviewDays':
+      return `${formattedValue} / ${formattedTarget} dias com revisão concluída`;
+    case 'pagesRead':
+      return `${formattedValue} / ${formattedTarget} páginas lidas`;
+    case 'questionsAnswered':
+      return `${formattedValue} / ${formattedTarget} questões respondidas`;
   }
-  if (metric === 'pagesRead') {
-    return `${numberFormat.format(value)} / ${numberFormat.format(target)} páginas`;
-  }
-  if (metric === 'questionsAnswered') {
-    return `${numberFormat.format(value)} / ${numberFormat.format(target)} questões`;
-  }
-  return `${numberFormat.format(value)} / ${numberFormat.format(target)}`;
 }
 
 function AchievementCard({ achievement }: { achievement: AchievementProgress }) {
@@ -184,7 +198,7 @@ function AchievementCard({ achievement }: { achievement: AchievementProgress }) 
       aria-label={`${achievement.definition.name}: ${isUnlocked ? 'desbloqueada' : 'bloqueada'}`}
       className={`relative overflow-hidden rounded-2xl border-2 p-5 text-gray-800 transition duration-200 dark:text-slate-100 ${isUnlocked
         ? `${categoryUnlockedBorderStyles[category]} bg-white shadow-md hover:-translate-y-0.5 hover:shadow-lg dark:bg-slate-800`
-        : 'border-slate-200 bg-slate-50/90 opacity-90 shadow-sm grayscale-[0.35] hover:opacity-100 hover:grayscale-0 dark:border-slate-700 dark:bg-slate-900/70'
+        : 'border-slate-300 bg-white text-slate-800 shadow-sm hover:border-slate-400 dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-100'
       }`}
     >
       <div className={`absolute inset-x-0 top-0 h-1 ${isUnlocked ? categoryAccentBarStyles[category] : 'bg-slate-300 dark:bg-slate-700'}`} aria-hidden="true" />
@@ -200,12 +214,12 @@ function AchievementCard({ achievement }: { achievement: AchievementProgress }) 
             <h3 className="text-base font-bold">{achievement.definition.name}</h3>
             <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${isUnlocked ? categoryStyles[category] : 'border-slate-300 bg-slate-100 text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}>{categoryLabels[category]}</span>
           </div>
-          <p className={`mt-1 text-sm leading-5 ${isUnlocked ? 'opacity-80' : 'text-slate-500 dark:text-slate-400'}`}>{achievement.definition.description}</p>
+          <p className={`mt-1 text-sm leading-5 ${isUnlocked ? 'text-slate-700 dark:text-slate-300' : 'text-slate-600 dark:text-slate-400'}`}>{achievement.definition.description}</p>
         </div>
       </div>
 
       <div className="mt-5">
-        <div className="mb-1 flex justify-between gap-2 text-xs font-semibold opacity-75">
+        <div className="mb-1 flex justify-between gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
           <span>{isUnlocked ? 'Conquistada' : 'Progresso'}</span>
           <span className="text-right">{formatProgress(achievement)}</span>
         </div>
@@ -214,7 +228,7 @@ function AchievementCard({ achievement }: { achievement: AchievementProgress }) 
         </div>
       </div>
 
-      <div className="mt-4 flex items-center justify-end border-t border-gray-100 pt-3 text-xs dark:border-slate-700">
+      <div className="mt-4 flex items-center justify-end border-t border-slate-200 pt-3 text-xs dark:border-slate-700">
         {isUnlocked ? (
           <time dateTime={achievement.unlockedAt} className={`inline-flex items-center gap-1.5 font-semibold ${categoryTextStyles[category]}`}>
             <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
