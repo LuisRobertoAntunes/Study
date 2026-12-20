@@ -21,6 +21,7 @@ import {
   Hourglass,
   Infinity as InfinityIcon,
   KeyRound,
+  LockKeyhole,
   Laptop,
   Library,
   Lightbulb,
@@ -71,6 +72,13 @@ const categoryIconStyles: Record<AchievementCategory, string> = {
   media: 'bg-gradient-to-br from-slate-100 to-slate-300 text-slate-700 dark:from-slate-600 dark:to-slate-700 dark:text-slate-100',
   dificil: 'bg-gradient-to-br from-purple-100 to-purple-300 text-purple-800 dark:from-purple-900 dark:to-purple-800 dark:text-purple-200',
   lendaria: 'bg-gradient-to-br from-amber-300 via-yellow-300 to-amber-500 text-amber-950 dark:from-amber-400 dark:via-yellow-500 dark:to-amber-600 dark:text-amber-950',
+};
+
+const categoryUnlockedBorderStyles: Record<AchievementCategory, string> = {
+  facil: 'border-sky-300 dark:border-sky-700',
+  media: 'border-slate-300 dark:border-slate-600',
+  dificil: 'border-purple-300 dark:border-purple-700',
+  lendaria: 'border-amber-300 dark:border-amber-600',
 };
 
 const categoryLockedIconStyles: Record<AchievementCategory, string> = {
@@ -131,7 +139,8 @@ const achievementIcons: Record<AchievementIcon, LucideIcon> = {
   questions: ListChecks,
 };
 
-const filters: Array<'todos' | AchievementCategory> = ['todos', 'facil', 'media', 'dificil', 'lendaria'];
+type AchievementFilter = 'todos' | AchievementCategory | 'desbloqueadas';
+const filters: AchievementFilter[] = ['todos', 'desbloqueadas', 'facil', 'media', 'dificil', 'lendaria'];
 const numberFormat = new Intl.NumberFormat('pt-BR');
 const difficultyOrder: Record<AchievementCategory, number> = { lendaria: 0, dificil: 1, media: 2, facil: 3 };
 
@@ -168,38 +177,54 @@ function AchievementCard({ achievement }: { achievement: AchievementProgress }) 
   const percentage = Math.min(100, Math.round((achievement.progress / achievement.definition.target) * 100));
   const Icon = achievementIcons[achievement.definition.icon];
   const progressStyles = categoryProgressStyles[category];
+  const isUnlocked = achievement.unlocked;
 
   return (
-    <article className="relative overflow-hidden rounded-2xl border-2 border-slate-300 bg-white p-5 text-gray-800 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:shadow-md dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100">
-      <div className={`absolute inset-x-0 top-0 h-1 ${categoryAccentBarStyles[category]}`} aria-hidden="true" />
+    <article
+      aria-label={`${achievement.definition.name}: ${isUnlocked ? 'desbloqueada' : 'bloqueada'}`}
+      className={`relative overflow-hidden rounded-2xl border-2 p-5 text-gray-800 transition duration-200 dark:text-slate-100 ${isUnlocked
+        ? `${categoryUnlockedBorderStyles[category]} bg-white shadow-md hover:-translate-y-0.5 hover:shadow-lg dark:bg-slate-800`
+        : 'border-slate-200 bg-slate-50/90 opacity-90 shadow-sm grayscale-[0.35] hover:opacity-100 hover:grayscale-0 dark:border-slate-700 dark:bg-slate-900/70'
+      }`}
+    >
+      <div className={`absolute inset-x-0 top-0 h-1 ${isUnlocked ? categoryAccentBarStyles[category] : 'bg-slate-300 dark:bg-slate-700'}`} aria-hidden="true" />
       <div className="flex items-start gap-4">
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${achievement.unlocked ? categoryIconStyles[category] : categoryLockedIconStyles[category]}`} aria-hidden="true">
-          <Icon className="h-5 w-5" strokeWidth={1.8} />
+        <span className={`relative grid h-11 w-11 shrink-0 place-items-center rounded-xl border ${isUnlocked
+          ? `${categoryIconStyles[category]} border-current/20`
+          : `${categoryLockedIconStyles[category]} border-slate-300 dark:border-slate-600`
+        }`} aria-hidden="true">
+          {isUnlocked ? <Icon className="h-5 w-5" strokeWidth={1.8} /> : <LockKeyhole className="h-5 w-5" strokeWidth={1.8} />}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-start justify-between gap-2">
             <h3 className="text-base font-bold">{achievement.definition.name}</h3>
-            <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${categoryStyles[category]}`}>{categoryLabels[category]}</span>
+            <span className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase ${isUnlocked ? categoryStyles[category] : 'border-slate-300 bg-slate-100 text-slate-500 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400'}`}>{categoryLabels[category]}</span>
           </div>
-          <p className="mt-1 text-sm leading-5 opacity-80">{achievement.definition.description}</p>
+          <p className={`mt-1 text-sm leading-5 ${isUnlocked ? 'opacity-80' : 'text-slate-500 dark:text-slate-400'}`}>{achievement.definition.description}</p>
         </div>
       </div>
 
       <div className="mt-5">
         <div className="mb-1 flex justify-between gap-2 text-xs font-semibold opacity-75">
-          <span>{achievement.unlocked ? 'Conquistada' : 'Progresso'}</span>
+          <span>{isUnlocked ? 'Conquistada' : 'Progresso'}</span>
           <span className="text-right">{formatProgress(achievement)}</span>
         </div>
         <div className={`h-2 overflow-hidden rounded-full ${progressStyles.track}`}>
-          <div className={`h-full rounded-full transition-all duration-700 ${achievement.unlocked ? progressStyles.complete : progressStyles.partial}`} style={{ width: `${percentage}%` }} />
+          <div className={`h-full rounded-full transition-all duration-700 ${isUnlocked ? progressStyles.complete : progressStyles.partial}`} style={{ width: `${percentage}%` }} />
         </div>
       </div>
 
       <div className="mt-4 flex items-center justify-end border-t border-gray-100 pt-3 text-xs dark:border-slate-700">
-        {achievement.unlocked ? (
-          <time dateTime={achievement.unlockedAt} className={`font-semibold ${categoryTextStyles[category]}`}>Desbloqueada em {formatUnlockDate(achievement.unlockedAt)}</time>
+        {isUnlocked ? (
+          <time dateTime={achievement.unlockedAt} className={`inline-flex items-center gap-1.5 font-semibold ${categoryTextStyles[category]}`}>
+            <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
+            Desbloqueada em {formatUnlockDate(achievement.unlockedAt)}
+          </time>
         ) : (
-          <span className={`font-semibold opacity-75 ${categoryTextStyles[category]}`}>Ainda bloqueada</span>
+          <span className="inline-flex items-center gap-1.5 font-semibold text-slate-500 dark:text-slate-400">
+            <LockKeyhole aria-hidden="true" className="h-3.5 w-3.5" />
+            Ainda bloqueada
+          </span>
         )}
       </div>
     </article>
@@ -209,7 +234,7 @@ function AchievementCard({ achievement }: { achievement: AchievementProgress }) 
 export default function ConquistasPage() {
   const { studyRecords, reviewRecords, loading } = useData();
   const [achievements, setAchievements] = useState<AchievementProgress[]>([]);
-  const [activeFilter, setActiveFilter] = useState<'todos' | AchievementCategory>('todos');
+  const [activeFilter, setActiveFilter] = useState<AchievementFilter>('todos');
 
   useEffect(() => {
     if (loading) return;
@@ -218,9 +243,11 @@ export default function ConquistasPage() {
   }, [loading, studyRecords, reviewRecords]);
 
   const filteredAchievements = useMemo(
-    () => activeFilter === 'todos'
-      ? achievements
-      : achievements.filter(achievement => achievement.definition.category === activeFilter),
+    () => {
+      if (activeFilter === 'todos') return achievements;
+      if (activeFilter === 'desbloqueadas') return achievements.filter(achievement => achievement.unlocked);
+      return achievements.filter(achievement => achievement.definition.category === activeFilter);
+    },
     [achievements, activeFilter],
   );
   const lockedAchievements = useMemo(
@@ -265,7 +292,7 @@ export default function ConquistasPage() {
 
       <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Filtrar conquistas">
         {filters.map(filter => {
-          const label = filter === 'todos' ? 'Todas' : categoryLabels[filter];
+          const label = filter === 'todos' ? 'Todas' : filter === 'desbloqueadas' ? 'Desbloqueadas' : categoryLabels[filter];
           return (
             <button
               key={filter}

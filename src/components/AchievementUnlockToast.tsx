@@ -71,6 +71,8 @@ const icons = {
   chart: FaChartBar,
   target: FaBullseye,
   wand: FaMagic,
+  pages: FaBookOpen,
+  questions: FaCheck,
 };
 
 const categoryLabels = {
@@ -80,6 +82,37 @@ const categoryLabels = {
   lendaria: 'Lendária',
 };
 
+const categoryToastStyles = {
+  facil: {
+    frame: 'border-sky-300/70 border-b-sky-400',
+    header: 'from-sky-950 to-slate-800',
+    accent: 'text-sky-300',
+    icon: 'border-sky-300 bg-sky-950/70 text-sky-100',
+    badge: 'bg-sky-300/15 text-sky-300',
+  },
+  media: {
+    frame: 'border-slate-300/70 border-b-slate-400',
+    header: 'from-slate-700 to-slate-900',
+    accent: 'text-slate-200',
+    icon: 'border-slate-300 bg-slate-700 text-slate-100',
+    badge: 'bg-slate-300/15 text-slate-200',
+  },
+  dificil: {
+    frame: 'border-purple-400/80 border-b-purple-500',
+    header: 'from-purple-950 to-slate-800',
+    accent: 'text-purple-300',
+    icon: 'border-purple-400 bg-purple-950/70 text-purple-100',
+    badge: 'bg-purple-300/15 text-purple-300',
+  },
+  lendaria: {
+    frame: 'animate-legendary-glow legendary-radiance border-amber-300 border-b-amber-400',
+    header: 'from-amber-950 via-yellow-950 to-slate-800',
+    accent: 'text-amber-200',
+    icon: 'animate-legendary-icon border-amber-200 bg-amber-900/90 text-amber-50 shadow-[0_0_18px_rgba(251,191,36,0.55)]',
+    badge: 'bg-amber-300/25 text-amber-100 shadow-[0_0_12px_rgba(251,191,36,0.25)]',
+  },
+} as const;
+
 interface AchievementUnlockToastProps {
   achievement: AchievementProgress;
   onClose: () => void;
@@ -87,23 +120,24 @@ interface AchievementUnlockToastProps {
 
 export default function AchievementUnlockToast({ achievement, onClose }: AchievementUnlockToastProps) {
   const Icon = icons[achievement.definition.icon];
+  const categoryStyles = categoryToastStyles[achievement.definition.category];
 
   return (
-    <div className="fixed bottom-5 right-5 z-[70] w-[min(390px,calc(100vw-2rem))] animate-achievement-in" role="status" aria-live="polite">
-      <div className="overflow-hidden rounded-xl border border-[#66c0f4]/70 bg-[#171d25] text-white shadow-[0_0_30px_rgba(102,192,244,0.3)]">
-        <div className="flex items-center gap-3 border-b border-white/10 bg-gradient-to-r from-[#1b2838] to-[#243447] px-4 py-2">
-          <FaTrophy className="text-[#66c0f4]" aria-hidden="true" />
-          <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#66c0f4]">Conquista desbloqueada</span>
-          <button type="button" onClick={onClose} className="ml-auto text-lg leading-none text-slate-400 hover:text-white" aria-label="Fechar conquista">×</button>
+    <div className="fixed bottom-4 right-4 z-[70] w-[min(398px,calc(100vw-2rem))] animate-achievement-in" role="status" aria-live="polite">
+      <div className={`overflow-hidden rounded-lg border border-b-4 bg-[#171d25] text-white shadow-[0_4px_18px_rgba(0,0,0,0.35)] ${categoryStyles.frame}`}>
+        <div className={`flex items-center gap-3 border-b border-white/10 bg-gradient-to-r px-3 py-1.5 ${categoryStyles.header}`}>
+          <FaTrophy className={categoryStyles.accent} aria-hidden="true" />
+          <span className={`text-[11px] font-bold uppercase tracking-[0.16em] ${categoryStyles.accent}`}>Conquista desbloqueada</span>
+          <button type="button" onClick={onClose} className="ml-auto text-base leading-none text-slate-400 hover:text-white" aria-label="Fechar conquista">×</button>
         </div>
-        <div className="flex items-center gap-4 px-4 py-5">
-          <div className="pixel-icon flex h-16 w-16 shrink-0 items-center justify-center rounded-lg border-2 border-[#66c0f4] bg-[#1b2838] text-3xl text-white">
+        <div className="flex items-center gap-3 px-4 py-3">
+          <div className={`pixel-icon flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border-2 text-2xl ${categoryStyles.icon}`}>
             <Icon aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-lg font-bold text-white">{achievement.definition.name}</p>
-            <p className="mt-1 text-sm leading-5 text-slate-300">{achievement.definition.description}</p>
-            <span className="mt-2 inline-block rounded-full bg-[#66c0f4]/15 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#66c0f4]">
+            <p className="truncate text-base font-bold text-white">{achievement.definition.name}</p>
+            <p className="mt-0.5 text-xs leading-4 text-slate-300">{achievement.definition.description}</p>
+            <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${categoryStyles.badge}`}>
               {categoryLabels[achievement.definition.category]} • {achievement.definition.target} {achievement.definition.metric === 'studyMinutes' ? 'min' : 'marco(s)'}
             </span>
           </div>

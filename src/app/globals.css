@@ -86,3 +86,34 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .animate-achievement-in {
   animation: achievement-in 320ms ease-out both;
 }
+
+@keyframes legendary-glow {
+  0%, 100% {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), 0 0 10px rgba(251, 191, 36, 0.2), inset 0 0 12px rgba(251, 191, 36, 0.04);
+  }
+  50% {
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35), 0 0 34px rgba(251, 191, 36, 0.58), inset 0 0 22px rgba(251, 191, 36, 0.12);
+  }
+}
+
+.animate-legendary-glow {
+  animation: legendary-glow 2.2s ease-in-out infinite;
+}
+
+.legendary-radiance {
+  background-image: radial-gradient(circle at 18% 0%, rgba(251, 191, 36, 0.18), transparent 42%), linear-gradient(135deg, rgba(120, 53, 15, 0.2), transparent 48%);
+}
+
+@keyframes legendary-icon {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+    filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.75));
+  }
+}
+
+.animate-legendary-icon {
+  animation: legendary-icon 2.4s ease-in-out infinite;
+}

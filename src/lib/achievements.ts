@@ -245,10 +245,174 @@ const generatedAchievementDefinitions: AchievementDefinition[] = [
   { id: 'generated-103', name: 'Combo de 500 Dias', description: 'Mantenha uma sequência de 500 dias consecutivos.', icon: 'medal', category: 'lendaria', target: 500, metric: 'streak' },
 ];
 
+function contestNumber(value: number): string {
+  return new Intl.NumberFormat('pt-BR').format(value);
+}
+
+function contestTarget(definition: AchievementDefinition): string {
+  if (definition.metric === 'studyMinutes') {
+    const hours = definition.target / 60;
+    return hours >= 1 && Number.isInteger(hours)
+      ? `${contestNumber(hours)} ${hours === 1 ? 'hora' : 'horas'}`
+      : `${contestNumber(definition.target)} minutos`;
+  }
+  if (definition.metric === 'pagesRead') return `${contestNumber(definition.target)} páginas`;
+  if (definition.metric === 'questionsAnswered') return `${contestNumber(definition.target)} questões`;
+  if (definition.metric === 'studySessions') return `${contestNumber(definition.target)} sessões`;
+  if (definition.metric === 'studyDays') return `${contestNumber(definition.target)} dias de estudo`;
+  if (definition.metric === 'studySubjects') return `${contestNumber(definition.target)} matérias`;
+  if (definition.metric === 'reviewCount') return `${contestNumber(definition.target)} revisões`;
+  if (definition.metric === 'streak') return `${contestNumber(definition.target)} dias seguidos`;
+  return contestNumber(definition.target);
+}
+
+const contestFlavors: Record<AchievementMetric, Array<{ title: string; description: string }>> = {
+  studySessions: [
+    { title: 'o edital foi encarado', description: 'O cronograma deixou de ser promessa e ganhou algumas horas de verdade.' },
+    { title: 'sem pedir vista', description: 'O celular perdeu uma batalha e o material ganhou atenção.' },
+    { title: 'a procrastinação recorreu', description: 'Até a desculpa do “começo amanhã” ficou sem argumento.' },
+    { title: 'cafeína em ata', description: 'Mais uma sessão registrada e o café oficialmente virou material de apoio.' },
+    { title: 'o pós-edital agradece', description: 'Cada sessão agora compõe uma preparação que a banca vai respeitar.' },
+    { title: 'o cronograma não pediu exoneração', description: 'A rotina sobreviveu a mais uma rodada sem entrar com pedido de recurso.' },
+  ],
+  studyMinutes: [
+    { title: 'a hora líquida apareceu', description: 'O relógio andou, mas desta vez levou conhecimento junto.' },
+    { title: 'o café virou investimento', description: 'A cafeína já pode entrar na planilha de custos da preparação.' },
+    { title: 'o edital ficou menos assustador', description: 'Ainda é grande, mas agora você já sabe onde começam as pegadinhas.' },
+    { title: 'a cadeira pediu adicional', description: 'Até o móvel percebeu que essa preparação está ficando séria.' },
+    { title: 'o modo concurseiro ativou', description: 'O tempo acumulado já rende mais que muitas promessas de segunda-feira.' },
+    { title: 'o cronômetro virou testemunha', description: 'Há provas suficientes de que você realmente sentou para estudar.' },
+  ],
+  studyDays: [
+    { title: 'o calendário colaborou', description: 'Alguns quadradinhos deixaram de ser decoração e passaram a contar história.' },
+    { title: 'a segunda-feira perdeu o monopólio', description: 'A preparação apareceu em mais dias do que apenas no discurso.' },
+    { title: 'a constância deu as caras', description: 'O hábito começou a aparecer sem precisar de convocação.' },
+    { title: 'o mês ficou suspeito', description: 'Tem estudo demais no calendário para ser apenas uma fase.' },
+    { title: 'o planejamento ganhou testemunhas', description: 'Agora existem datas suficientes para provar que não foi sorte.' },
+    { title: 'o calendário pediu nomeação', description: 'A rotina ocupou tantos dias que já merece cargo efetivo.' },
+  ],
+  streak: [
+    { title: 'sem sumir do mapa', description: 'Nem o domingo conseguiu interromper a sequência.' },
+    { title: 'a banca já observa', description: 'Manter esse ritmo começa a parecer uma estratégia perigosa para os concorrentes.' },
+    { title: 'o hábito tomou posse', description: 'A constância entrou em exercício e não pretende pedir afastamento.' },
+    { title: 'a preguiça foi eliminada', description: 'Recurso negado: a preparação continuou no dia seguinte.' },
+    { title: 'o cronograma ficou de pé', description: 'A sequência atravessou dias suficientes para sobreviver às desculpas tradicionais.' },
+    { title: 'o edital sentiu a pressão', description: 'Uma sequência dessas já merece uma questão discursiva sobre disciplina.' },
+  ],
+  reviewCount: [
+    { title: 'a memória foi convocada', description: 'O conteúdo voltou para depor antes que o esquecimento apresentasse recurso.' },
+    { title: 'a revisão voltou para cobrar', description: 'Porque esquecer uma vez é normal; insistir no erro é estratégia arriscada.' },
+    { title: 'o conteúdo não fugiu', description: 'A matéria tentou se esconder, mas foi localizada e revisada.' },
+    { title: 'a banca perdeu uma pegadinha', description: 'Cada revisão reduz um pouco o espaço disponível para o susto no dia da prova.' },
+    { title: 'o esquecimento foi intimado', description: 'A memória recebeu prazo e, desta vez, compareceu à audiência.' },
+    { title: 'o ciclo fechou sem recurso', description: 'Revisar, lembrar e repetir: o trio que nenhum edital consegue anular.' },
+  ],
+  reviewDays: [
+    { title: 'a revisão ocupou a agenda', description: 'O calendário ganhou compromisso e a memória agradeceu.' },
+    { title: 'o conteúdo bateu ponto', description: 'Revisar em dias diferentes virou parte oficial da rotina.' },
+    { title: 'a banca perdeu o fator surpresa', description: 'A matéria reapareceu tantas vezes que já não assusta mais.' },
+  ],
+  studySubjects: [
+    { title: 'o currículo ganhou matérias', description: 'O seu plano de estudos já tem mais variedade que muito edital extenso.' },
+    { title: 'o edital ficou poliglota', description: 'Mais uma área dominada, ou pelo menos devidamente fichada.' },
+    { title: 'a grade saiu do básico', description: 'A preparação ganhou novas frentes sem abandonar a velha cafeína.' },
+    { title: 'o plano pediu uma estante', description: 'Já são assuntos suficientes para fazer o material ocupar território.' },
+    { title: 'a banca perdeu o elemento surpresa', description: 'Conhecer mais áreas deixa menos espaço para aquela questão inesperada.' },
+    { title: 'o concurseiro virou polímata', description: 'O conhecimento se espalhou tanto que quase precisa de um mapa.' },
+  ],
+  pagesRead: [
+    { title: 'o PDF pediu arrego', description: 'A pilha de páginas já considera você uma ameaça operacional.' },
+    { title: 'a lombada entrou em crise', description: 'O material foi consultado tantas vezes que já merece plano de carreira.' },
+    { title: 'virou material de referência', description: 'Você já reconhece a banca pelo estilo, pela fonte e quase pelo cheiro do PDF.' },
+    { title: 'o marca-texto pediu férias', description: 'Até as cores usadas nas anotações já contam uma história de preparação.' },
+    { title: 'a biblioteca abriu sindicância', description: 'O volume de leitura passou do ponto em que parecia apenas curiosidade.' },
+    { title: 'o edital ganhou páginas favoritas', description: 'Alguns trechos já são tão conhecidos que poderiam cair de memória.' },
+  ],
+  questionsAnswered: [
+    { title: 'uma alternativa por vez', description: 'A banca tentou, mas você transformou a pegadinha em experiência de vida.' },
+    { title: 'a casca de banana foi catalogada', description: 'Cada erro agora serve para tropeçar com mais elegância na próxima tentativa.' },
+    { title: 'o chute ganhou método', description: 'Até quando a dúvida apareceu, ela encontrou alguém mais preparado.' },
+    { title: 'a banca perdeu o sorriso', description: 'A quantidade de questões resolvidas já começa a reduzir o fator surpresa.' },
+    { title: 'o gabarito foi interrogado', description: 'As alternativas passaram por uma investigação que não terminou em recurso.' },
+    { title: 'a prova pediu intervalo', description: 'Foram tantas questões que até a banca precisou respirar antes de inventar outra pegadinha.' },
+  ],
+};
+
+function contestFlavor(definition: AchievementDefinition): { title: string; description: string } {
+  const options = contestFlavors[definition.metric];
+  const seed = [...definition.id].reduce((total, character) => total + character.charCodeAt(0), 0);
+  return options[seed % options.length];
+}
+
+function withContestHumor(definition: AchievementDefinition): AchievementDefinition {
+  const target = contestTarget(definition);
+  const originalName = definition.name;
+  const flavor = contestFlavor(definition);
+
+  switch (definition.metric) {
+    case 'studySessions':
+      return {
+        ...definition,
+        name: definition.target === 1 ? 'O edital foi aberto — e agora?' : `${target}: ${flavor.title}`,
+        description: definition.target === 1
+          ? 'O importante é começar antes que o cronograma vire peça de decoração.'
+          : flavor.description,
+      };
+    case 'studyMinutes':
+      return {
+        ...definition,
+        name: definition.target === 60 ? 'Uma hora líquida, zero arrependimentos' : `${target}: ${flavor.title}`,
+        description: flavor.description,
+      };
+    case 'studyDays':
+      return {
+        ...definition,
+        name: definition.target === 3 ? 'Três dias sem abandonar o projeto' : `${target}: ${flavor.title}`,
+        description: flavor.description,
+      };
+    case 'streak':
+      return {
+        ...definition,
+        name: `${target}: ${flavor.title}`,
+        description: flavor.description,
+      };
+    case 'reviewCount':
+      return {
+        ...definition,
+        name: definition.target === 1 ? 'A revisão voltou para cobrar' : `${target}: ${flavor.title}`,
+        description: flavor.description,
+      };
+    case 'studySubjects':
+      return {
+        ...definition,
+        name: `${target}: ${flavor.title}`,
+        description: flavor.description,
+      };
+    case 'pagesRead':
+      return {
+        ...definition,
+        name: `${target}: ${flavor.title}`,
+        description: flavor.description,
+      };
+    case 'questionsAnswered':
+      return {
+        ...definition,
+        name: `${target}: ${flavor.title}`,
+        description: flavor.description,
+      };
+    default:
+      return {
+        ...definition,
+        name: `${originalName} — sem pedir recurso`,
+        description: `${definition.description} E, desta vez, sem precisar entrar com recurso.`,
+      };
+  }
+}
+
 export const achievementDefinitions: AchievementDefinition[] = [
   ...coreAchievementDefinitions,
   ...generatedAchievementDefinitions,
-];
+].map(withContestHumor);
 
 function normalizeDate(value?: string): string | undefined {
   if (!value) return undefined;
@@ -421,7 +585,16 @@ export function mergeStoredAchievementUnlocks(
 ): { achievements: AchievementProgress[]; newlyUnlocked: AchievementProgress[]; initialized: boolean } {
   const stored = readStoredAchievementUnlocks();
   const initialized = typeof window !== 'undefined' && window.localStorage.getItem(ACHIEVEMENTS_INITIALIZED_KEY) === 'true';
-  const storedById = new Map(stored.map(item => [item.achievementId, item]));
+  const currentlyUnlockedIds = new Set(
+    progress.filter(item => item.unlocked).map(item => item.definition.id),
+  );
+  // O progresso atual é a fonte da verdade: se a meta deixou de ser atingida,
+  // o registro persistido também deve ser removido para bloquear a conquista.
+  const storedById = new Map(
+    stored
+      .filter(item => currentlyUnlockedIds.has(item.achievementId))
+      .map(item => [item.achievementId, item]),
+  );
   const newlyUnlocked: AchievementProgress[] = [];
 
   for (const item of progress) {
@@ -465,20 +638,20 @@ export function playAchievementSound(): void {
     const context = new AudioContextClass();
     const master = context.createGain();
     master.gain.setValueAtTime(0.0001, context.currentTime);
-    master.gain.exponentialRampToValueAtTime(0.16, context.currentTime + 0.02);
-    master.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 1.1);
+    master.gain.exponentialRampToValueAtTime(0.11, context.currentTime + 0.015);
+    master.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.62);
     master.connect(context.destination);
 
-    [523.25, 659.25, 783.99].forEach((frequency, index) => {
+    [659.25, 783.99, 1046.5].forEach((frequency, index) => {
       const oscillator = context.createOscillator();
-      oscillator.type = 'sine';
+      oscillator.type = index === 2 ? 'sine' : 'triangle';
       oscillator.frequency.value = frequency;
       oscillator.connect(master);
-      oscillator.start(context.currentTime + index * 0.08);
-      oscillator.stop(context.currentTime + 1.1);
+      oscillator.start(context.currentTime + index * 0.06);
+      oscillator.stop(context.currentTime + 0.62);
     });
 
-    window.setTimeout(() => void context.close(), 1400);
+    window.setTimeout(() => void context.close(), 800);
   } catch {
     // Alguns navegadores bloqueiam AudioContext fora de uma interação do usuário.
   }
