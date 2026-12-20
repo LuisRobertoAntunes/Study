@@ -48,17 +48,26 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     if (next !== 'unavailable') publishSyncState(next, text);
   }, []);
 
-  const doSync = useCallback(async () => {
+  const doSync = useCallback(async (force = false) => {
     if (busy.current) return;
     if (!auth.configured) { publish('unavailable', 'Sincronização em nuvem não configurada neste build.'); return; }
     if (!userId) { publish('unavailable', auth.user ? 'Para sincronizar, entre no Study com a conta Google/Supabase conectada.' : 'Entre com sua conta Google/Supabase para sincronizar entre dispositivos.'); return; }
     if (loading || auth.loading) return;
+    const isManualRestoreSync = typeof window !== 'undefined' && sessionStorage.getItem('study:manual-restore-pending') === '1';
+    if (isManualRestoreSync) {
+      if (!force) return;
+      sessionStorage.removeItem('study:manual-restore-pending');
+    }
     if (typeof navigator !== 'undefined' && !navigator.onLine) { publish('offline', 'Sem conexão. As alterações permanecem neste PC e serão sincronizadas quando a rede voltar.'); return; }
     busy.current = true; setIsSyncing(true); publish('pending', 'Sincronizando seus dados de estudo…');
     try {
       const local = await exportAllData();
       assertStudyBackupPayload(local);
-      const result = await synchronizeStudyData(userId, local);
+      // Uma restauração manual começa uma nova linha de base local. Assim,
+      // uma nuvem vazia recebe os dados locais; uma nuvem diferente gera
+      // conflito em vez de substituir silenciosamente o computador.
+      const manualRestoreBase = { plans: [], cycles: [], clientData: { version: 3 as const } };
+      const result = await synchronizeStudyData(userId, local, isManualRestoreSync ? manualRestoreBase : undefined);
       if ((result.conflicts || []).length > 0) {
         setSnapshot(result.snapshot);
         setConflicts(result.conflicts);
@@ -89,7 +98,7 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     }
   }, [auth.configured, auth.loading, auth.user, loading, exportAllData, importAllData, userId, publish]);
 
-  const syncNow = useCallback(() => doSync(), [doSync]);
+  const syncNow = useCallback(() => doSync(true), [doSync]);
 
   const resolve = useCallback(async (choice: 'local' | 'remote') => {
     if (!userId || !snapshot || busy.current) return;
@@ -140,6 +149,16 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
     if (typeof navigator !== 'undefined' && !navigator.onLine) { publish('offline', 'Sem conexão.'); return; }
     if (initialSyncUserId.current !== userId) {
       initialSyncUserId.current = userId;
+
+      // Depois de uma restauração manual, os arquivos locais recém-instalados
+      // devem ser a fonte da verdade durante este primeiro carregamento.
+      // Sem esta proteção, uma sincronização inicial concorrente pode observar
+      // um estado vazio e sobrescrever a restauração antes de o DataContext terminar.
+      if (typeof window !== 'undefined' && sessionStorage.getItem('study:manual-restore-pending') === '1') {
+        publish('synced', 'Backup restaurado localmente; sincronização automática pausada após a restauração.');
+        return;
+      }
+
       void doSync();
       return;
     }

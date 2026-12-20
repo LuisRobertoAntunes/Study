@@ -2032,6 +2032,11 @@ const clientData = {
     const result = await restoreFullBackupAction(normalizedBackup);
 
     if (result.success) {
+      // Só marca após o servidor confirmar a instalação dos arquivos. Assim,
+      // uma falha de restauração não interfere na próxima sincronização.
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('study:manual-restore-pending', '1');
+      }
       // Após a restauração bem-sucedida, atualizamos o estado do cliente a partir do backup
       localStorage.setItem('selectedDataFile', clientData.selectedDataFile || selectedDataFile || '');
       // As outras restaurações de estado (setStudyCycle, etc.) são tratadas pelo reload
