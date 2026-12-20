@@ -32,7 +32,7 @@ import { useNotification } from './NotificationContext';
 import { addDaysToDateOnly, calendarDayNumber, formatLocalDate, parseLocalDate } from '../lib/dateUtils';
 import { calculateCycleProgressValues, filterCycleRecordsFromTimestamp } from '../lib/studyCycleProgress';
 import { getPagesPerHourMetrics } from '../lib/studyMetrics';
-import { notifyNative } from '../lib/notifications';
+import { isNotificationEnabled, notifyNative } from '../lib/notifications';
 import { ACHIEVEMENTS_INITIALIZED_KEY, ACHIEVEMENTS_STORAGE_KEY } from '../lib/achievements';
 
 // --- INTERFACES HIERÁRQUICAS ---
@@ -1372,7 +1372,9 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
         });
       }
       setSessionProgressMap(fullSessionMap);
-      showNotification('Parabéns! Você concluiu um ciclo de estudos completo!', 'success');
+      if (isNotificationEnabled('achievements')) {
+        showNotification('Parabéns! Você concluiu um ciclo de estudos completo!', 'success');
+      }
       notifyNative(
         'achievements',
         'Nova conquista',

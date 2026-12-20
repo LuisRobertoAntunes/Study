@@ -4,12 +4,18 @@ import React, { useEffect, useState } from 'react';
 import FloatingStopwatchButton from './FloatingStopwatchButton';
 import AppVersionFooter from './AppVersionFooter';
 import AchievementUnlockToast from './AchievementUnlockToast';
+import ReviewNotificationToast from './ReviewNotificationToast';
 import { Chart, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement, Title, BarElement } from 'chart.js';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useData } from '../context/DataContext';
 import { formatLocalDate } from '../lib/dateUtils';
-import { notifyNative } from '../lib/notifications';
+import {
+  isNotificationEnabled,
+  NOTIFICATION_PREFERENCES_CHANGED_EVENT,
+  notifyNative,
+  type NotificationCategory,
+} from '../lib/notifications';
 import {
   calculateAchievementProgress,
   mergeStoredAchievementUnlocks,
@@ -19,30 +25,46 @@ import {
 
 Chart.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement, Title, BarElement);
 
+type ReviewToast = {
+  id: string;
+  category: Extract<NotificationCategory, 'scheduledReviews' | 'overdueReviews'>;
+  title: string;
+  body: string;
+};
+
 export default function ClientLayoutWrapper({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { data: session, status } = useSession();
+  const { status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
   const { studyRecords, reviewRecords, selectedDataFile, loading } = useData();
   const [achievementQueue, setAchievementQueue] = useState<AchievementProgress[]>([]);
+  const [reviewToastQueue, setReviewToastQueue] = useState<ReviewToast[]>([]);
+  const [preferencesRevision, setPreferencesRevision] = useState(0);
 
   useEffect(() => {
-    // Define public paths that don't require authentication
+    const handlePreferencesChanged = () => {
+      setPreferencesRevision(revision => revision + 1);
+      if (!isNotificationEnabled('achievements')) setAchievementQueue([]);
+      setReviewToastQueue(queue => queue.filter(toast => isNotificationEnabled(toast.category)));
+    };
+    window.addEventListener(NOTIFICATION_PREFERENCES_CHANGED_EVENT, handlePreferencesChanged);
+    return () => window.removeEventListener(NOTIFICATION_PREFERENCES_CHANGED_EVENT, handlePreferencesChanged);
+  }, []);
+
+  useEffect(() => {
     const publicPaths = ['/login', '/register', '/auth/callback', '/auth/desktop-callback'];
 
-    // If not loading and not authenticated, and not on a public path, redirect to login
     if (status === 'unauthenticated' && !publicPaths.includes(pathname)) {
       router.push('/login');
     }
-    // If authenticated and on a login/register page, redirect to dashboard
     if (status === 'authenticated' && publicPaths.includes(pathname)) {
       router.push('/dashboard');
     }
-  }, [status, router, pathname]); // Re-run when status, router, or pathname changes
+  }, [status, router, pathname]);
 
   useEffect(() => {
     if (status !== 'authenticated' || typeof window === 'undefined' || !selectedDataFile) return;
@@ -52,59 +74,72 @@ export default function ClientLayoutWrapper({
     const scheduledCount = pendingReviews.filter(review => review.scheduledDate === today).length;
     const overdueCount = pendingReviews.filter(review => review.scheduledDate < today).length;
     const planKey = encodeURIComponent(selectedDataFile);
+    const pendingToasts: ReviewToast[] = [];
 
-    if (scheduledCount > 0) {
+    if (scheduledCount > 0 && isNotificationEnabled('scheduledReviews')) {
       const key = `studyNotificationScheduledReviews:${planKey}:${today}`;
       if (!window.localStorage.getItem(key)) {
-        const sent = notifyNative(
-          'scheduledReviews',
-          'Revisões previstas',
-          `${scheduledCount} revisão(ões) prevista(s) para hoje.`,
-        );
-        if (sent) window.localStorage.setItem(key, '1');
+        const title = 'Revisões previstas';
+        const body = `${scheduledCount} revisão(ões) prevista(s) para hoje.`;
+        notifyNative('scheduledReviews', title, body);
+        pendingToasts.push({ id: key, category: 'scheduledReviews', title, body });
+        window.localStorage.setItem(key, '1');
       }
     }
 
-    if (overdueCount > 0) {
+    if (overdueCount > 0 && isNotificationEnabled('overdueReviews')) {
       const key = `studyNotificationOverdueReviews:${planKey}:${today}`;
       if (!window.localStorage.getItem(key)) {
-        const sent = notifyNative(
-          'overdueReviews',
-          'Revisões atrasadas',
-          `${overdueCount} revisão(ões) aguardando conclusão.`,
-        );
-        if (sent) window.localStorage.setItem(key, '1');
+        const title = 'Revisões atrasadas';
+        const body = `${overdueCount} revisão(ões) aguardando conclusão.`;
+        notifyNative('overdueReviews', title, body);
+        pendingToasts.push({ id: key, category: 'overdueReviews', title, body });
+        window.localStorage.setItem(key, '1');
       }
     }
-  }, [status, reviewRecords, selectedDataFile]);
+
+    if (pendingToasts.length > 0) {
+      setReviewToastQueue(previous => [...previous, ...pendingToasts]);
+    }
+  }, [status, reviewRecords, selectedDataFile, preferencesRevision]);
 
   useEffect(() => {
     if (status !== 'authenticated' || loading || typeof window === 'undefined') return;
 
     const progress = calculateAchievementProgress(studyRecords, reviewRecords);
     const result = mergeStoredAchievementUnlocks(progress);
-    if (result.newlyUnlocked.length > 0) {
+    if (result.newlyUnlocked.length > 0 && isNotificationEnabled('achievements')) {
       setAchievementQueue(previous => [...previous, ...result.newlyUnlocked]);
     }
-  }, [status, loading, studyRecords, reviewRecords]);
+  }, [status, loading, studyRecords, reviewRecords, preferencesRevision]);
 
   useEffect(() => {
     if (achievementQueue.length === 0) return;
 
     const achievement = achievementQueue[0];
-    playAchievementSound();
-    notifyNative(
-      'achievements',
-      `Conquista desbloqueada: ${achievement.definition.name}`,
-      achievement.definition.description,
-    );
+    if (isNotificationEnabled('achievements')) {
+      playAchievementSound();
+      notifyNative(
+        'achievements',
+        `Conquista desbloqueada: ${achievement.definition.name}`,
+        achievement.definition.description,
+      );
+    }
 
     const timer = window.setTimeout(() => {
       setAchievementQueue(previous => previous.slice(1));
     }, 6500);
 
     return () => window.clearTimeout(timer);
-  }, [achievementQueue]);
+  }, [achievementQueue, preferencesRevision]);
+
+  useEffect(() => {
+    if (reviewToastQueue.length === 0) return;
+    const timer = window.setTimeout(() => {
+      setReviewToastQueue(previous => previous.slice(1));
+    }, 7000);
+    return () => window.clearTimeout(timer);
+  }, [reviewToastQueue]);
 
   if (status === 'loading') {
     return (
@@ -114,14 +149,22 @@ export default function ClientLayoutWrapper({
     );
   }
 
-  // Only render children if authenticated or on a public path
   if (status === 'authenticated' || ['/login', '/register', '/auth/callback', '/auth/desktop-callback'].includes(pathname)) {
+    const activeReviewToast = reviewToastQueue[0];
     return (
       <>
         {children}
         <FloatingStopwatchButton isVisible={pathname !== '/login'} />
         <AppVersionFooter />
-        {achievementQueue[0] && (
+        {activeReviewToast && isNotificationEnabled(activeReviewToast.category) && (
+          <ReviewNotificationToast
+            category={activeReviewToast.category}
+            title={activeReviewToast.title}
+            body={activeReviewToast.body}
+            onClose={() => setReviewToastQueue(previous => previous.slice(1))}
+          />
+        )}
+        {achievementQueue[0] && isNotificationEnabled('achievements') && (
           <AchievementUnlockToast
             achievement={achievementQueue[0]}
             onClose={() => setAchievementQueue(previous => previous.slice(1))}
@@ -131,6 +174,5 @@ export default function ClientLayoutWrapper({
     );
   }
 
-  // Fallback for unauthenticated users on protected routes (should be redirected by useEffect)
   return null;
 }

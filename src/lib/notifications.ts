@@ -9,6 +9,7 @@ export type NotificationSchedule = string[];
 
 export const NOTIFICATION_PREFERENCES_KEY = 'studyNotificationPreferences';
 export const NOTIFICATION_SCHEDULE_KEY = 'studyNotificationSchedule';
+export const NOTIFICATION_PREFERENCES_CHANGED_EVENT = 'study:notification-preferences-changed';
 
 export const defaultNotificationPreferences: NotificationPreferences = {
   achievements: false,
@@ -36,6 +37,7 @@ export function getNotificationPreferences(): NotificationPreferences {
 export function saveNotificationPreferences(preferences: NotificationPreferences): void {
   if (typeof window !== 'undefined') {
     window.localStorage.setItem(NOTIFICATION_PREFERENCES_KEY, JSON.stringify(preferences));
+    window.dispatchEvent(new Event(NOTIFICATION_PREFERENCES_CHANGED_EVENT));
   }
 }
 
