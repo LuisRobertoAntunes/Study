@@ -15,7 +15,7 @@ body {
 
 @layer base {
   html {
-    @apply text-gray-700 bg-gray-50;
+    @apply text-gray-900 bg-gray-50;
   }
 
   html.dark {
@@ -70,4 +70,25 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 
 ::-webkit-scrollbar-corner {
   background: transparent;
+}
+
+@keyframes achievement-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px) translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) translateY(0) scale(1);
+  }
+}
+
+.animate-achievement-in {
+  animation: achievement-in 320ms ease-out both;
+}
+
+.pixel-icon {
+  image-rendering: pixelated;
+  filter: grayscale(1) contrast(1.25);
+  text-shadow: 1px 0 currentColor, 0 1px currentColor;
 }

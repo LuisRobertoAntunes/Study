@@ -33,6 +33,7 @@ import { addDaysToDateOnly, calendarDayNumber, formatLocalDate, parseLocalDate }
 import { calculateCycleProgressValues, filterCycleRecordsFromTimestamp } from '../lib/studyCycleProgress';
 import { getPagesPerHourMetrics } from '../lib/studyMetrics';
 import { notifyNative } from '../lib/notifications';
+import { ACHIEVEMENTS_INITIALIZED_KEY, ACHIEVEMENTS_STORAGE_KEY } from '../lib/achievements';
 
 // --- INTERFACES HIERÁRQUICAS ---
 export interface EditalTopic {
@@ -1154,45 +1155,57 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     async function loadPlansAndData() {
       setLoading(true);
-      const allPlanFiles = await getJsonFiles();
-      const planFiles = allPlanFiles.filter(plan => plan.toUpperCase() !== 'USERS.JSON');
-      setAvailablePlans(planFiles);
+      try {
+        const allPlanFiles = await getJsonFiles();
+        const planFiles = allPlanFiles.filter(plan => plan.toUpperCase() !== 'USERS.JSON');
+        setAvailablePlans(planFiles);
 
-      const planDataPromises = planFiles.map(file => getJsonContent(file));
-      const plansData = await Promise.all(planDataPromises);
-      setStudyPlans(plansData);
+        const planDataPromises = planFiles.map(file => getJsonContent(file));
+        const plansData = await Promise.all(planDataPromises);
+        setStudyPlans(plansData);
 
-      const lastSelected = localStorage.getItem('selectedDataFile');
-      let initialSelectedFile = '';
-      if (lastSelected && planFiles.includes(lastSelected)) {
-        initialSelectedFile = lastSelected;
-      } else if (planFiles.length > 0) {
-        initialSelectedFile = planFiles[0];
-      }
-
-      if (initialSelectedFile) {
-        setSelectedDataFile(initialSelectedFile);
-        const serverCycleData = await getStudyCycleFromFile(initialSelectedFile);
-        if (serverCycleData) {
-          if (serverCycleData.studyCycle && (serverCycleData.studyCycle.groupA || serverCycleData.studyCycle.groupB)) {
-            const flatCycle = [...(serverCycleData.studyCycle.groupA || []), ...(serverCycleData.studyCycle.groupB || [])];
-            setStudyCycle(flatCycle);
-          } else {
-            setStudyCycle(serverCycleData.studyCycle);
-          }
-          setStudyHours(serverCycleData.studyHours);
-          setWeeklyQuestionsGoal(serverCycleData.weeklyQuestionsGoal);
-          setCurrentProgressMinutes(serverCycleData.currentProgressMinutes);
-          setSessionProgressMap(serverCycleData.sessionProgressMap);
-          setReminderNotes(serverCycleData.reminderNotes);
-          setStudyDays(serverCycleData.studyDays);
-          setCompletedCycles(serverCycleData.completedCycles || 0);
-          setCycleGenerationTimestamp(serverCycleData.cycleGenerationTimestamp || null);
-          setCycleCountBaseline(serverCycleData.cycleCountBaseline ?? null);
-          setCycleCreationSettings(serverCycleData.cycleCreationSettings ?? null);
+        const lastSelected = localStorage.getItem('selectedDataFile');
+        let initialSelectedFile = '';
+        if (lastSelected && planFiles.includes(lastSelected)) {
+          initialSelectedFile = lastSelected;
+        } else if (planFiles.length > 0) {
+          initialSelectedFile = planFiles[0];
         }
+
+        if (initialSelectedFile) {
+          setSelectedDataFile(initialSelectedFile);
+          const serverCycleData = await getStudyCycleFromFile(initialSelectedFile);
+          if (serverCycleData) {
+            if (serverCycleData.studyCycle && (serverCycleData.studyCycle.groupA || serverCycleData.studyCycle.groupB)) {
+              const flatCycle = [...(serverCycleData.studyCycle.groupA || []), ...(serverCycleData.studyCycle.groupB || [])];
+              setStudyCycle(flatCycle);
+            } else {
+              setStudyCycle(serverCycleData.studyCycle);
+            }
+            setStudyHours(serverCycleData.studyHours);
+            setWeeklyQuestionsGoal(serverCycleData.weeklyQuestionsGoal);
+            setCurrentProgressMinutes(serverCycleData.currentProgressMinutes);
+            setSessionProgressMap(serverCycleData.sessionProgressMap);
+            setReminderNotes(serverCycleData.reminderNotes);
+            setStudyDays(serverCycleData.studyDays);
+            setCompletedCycles(serverCycleData.completedCycles || 0);
+            setCycleGenerationTimestamp(serverCycleData.cycleGenerationTimestamp || null);
+            setCycleCountBaseline(serverCycleData.cycleCountBaseline ?? null);
+            setCycleCreationSettings(serverCycleData.cycleCreationSettings ?? null);
+          }
+        }
+      } catch (error) {
+        console.error('Erro ao carregar os dados do usuário:', error);
+        setAvailablePlans([]);
+        setStudyPlans([]);
+        setStudyRecords([]);
+        setReviewRecords([]);
+        setSimuladoRecords([]);
+        _setSelectedDataFile('');
+        showNotification('Não foi possível carregar seus dados. Verifique a sessão e a sincronização em nuvem.', 'error');
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
 
     if (authStatus === 'authenticated') {
@@ -1214,8 +1227,9 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
         setLoading(true);
         setIsPlanDataLoaded(false);
 
-        // Executa a migração ANTES de carregar os dados
-        const migrationResult = await migrateToSubjectIds(selectedDataFile);
+        try {
+          // Executa a migração ANTES de carregar os dados
+          const migrationResult = await migrateToSubjectIds(selectedDataFile);
         if (migrationResult.error) {
           showNotification(`Erro na migração de dados: ${migrationResult.error}`, 'error');
         }
@@ -1236,12 +1250,12 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
           }
         }
 
-        const records = await getStudyRecords(selectedDataFile);
-        setStudyRecords(records);
-        const reviews = await getReviewRecords(selectedDataFile);
-        setReviewRecords(reviews);
-        const simulados = await getSimuladoRecords(selectedDataFile);
-        setSimuladoRecords(simulados);
+          const records = await getStudyRecords(selectedDataFile);
+          setStudyRecords(records);
+          const reviews = await getReviewRecords(selectedDataFile);
+          setReviewRecords(reviews);
+          const simulados = await getSimuladoRecords(selectedDataFile);
+          setSimuladoRecords(simulados);
 
         const serverCycleData = await getStudyCycleFromFile(selectedDataFile);
         if (serverCycleData) {
@@ -1273,9 +1287,17 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
           setCycleGenerationTimestamp(null);
           setCycleCountBaseline(0);
           setCycleCreationSettings(null);
+          }
+        } catch (error) {
+          console.error('Erro ao carregar os registros do plano:', error);
+          setStudyRecords([]);
+          setReviewRecords([]);
+          setSimuladoRecords([]);
+          showNotification('Não foi possível carregar os dados deste plano. Tente sincronizar novamente.', 'error');
+        } finally {
+          setLoading(false);
+          setIsPlanDataLoaded(true);
         }
-        setLoading(false);
-        setIsPlanDataLoaded(true);
       }
     }
     loadRecordsForSelectedFile();
@@ -2197,6 +2219,8 @@ const clientData = {
       setCurrentProgressMinutes(0);
       setReminderNotes([]);
       localStorage.removeItem('selectedDataFile');
+      localStorage.removeItem(ACHIEVEMENTS_STORAGE_KEY);
+      localStorage.removeItem(ACHIEVEMENTS_INITIALIZED_KEY);
 
       showNotification('Todos os dados foram apagados com sucesso! A página será recarregada.', 'success');
 
