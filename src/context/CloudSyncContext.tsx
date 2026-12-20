@@ -6,7 +6,7 @@ import { useData } from './DataContext';
 import { useSupabaseAuth } from './SupabaseAuthContext';
 import { assertStudyBackupPayload, type StudyBackupPayload } from '../lib/supabase/cloudBackup';
 import { isResolvedStudyConflict } from '../lib/supabase/conflictResolution';
-import { publishSyncState, resolveStudyConflicts, saveSyncBase, synchronizeStudyData, type SyncState } from '../lib/supabase/syncEngine';
+import { isBackupEmpty, publishSyncState, resolveStudyConflicts, saveSyncBase, synchronizeStudyData, type SyncState } from '../lib/supabase/syncEngine';
 import { readSyncSnapshot, type StudySyncSnapshot } from '../lib/supabase/syncStore';
 
 export type CloudSyncStatus = SyncState | 'unavailable';
@@ -74,6 +74,22 @@ export function CloudSyncProvider({ children }: { children: React.ReactNode }) {
         conflictUserId.current = userId;
         setLastSyncAt(new Date().toISOString());
         publish('conflict', 'Há diferenças entre este PC e a nuvem. Seus arquivos locais não foram substituídos.');
+        return;
+      }
+      if (result.localNeedsUpdate && isBackupEmpty(result.payload) && !isBackupEmpty(local)) {
+        const message = 'A nuvem retornou um backup vazio, mas este PC tem dados. Nada foi apagado; compare as versões e escolha qual manter.';
+        setSnapshot(result.snapshot);
+        setConflicts([{
+          type: 'item_conflict',
+          collection: 'plans',
+          key: 'backup',
+          message,
+          local: `${local.plans.length} plano(s), ${local.cycles?.length ?? 0} ciclo(s)`,
+          remote: `${result.payload.plans.length} plano(s), ${result.payload.cycles?.length ?? 0} ciclo(s)`,
+        }]);
+        conflictUserId.current = userId;
+        setLastSyncAt(new Date().toISOString());
+        publish('conflict', message);
         return;
       }
       if (result.localNeedsUpdate) {
