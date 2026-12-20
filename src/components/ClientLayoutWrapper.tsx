@@ -1,19 +1,25 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import FloatingStopwatchButton from './FloatingStopwatchButton';
 import AppVersionFooter from './AppVersionFooter';
 import AchievementUnlockToast from './AchievementUnlockToast';
 import ReviewNotificationToast from './ReviewNotificationToast';
+import CategoryNotificationToast from './CategoryNotificationToast';
+import CycleCompletionToast from './CycleCompletionToast';
 import { Chart, ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement, Title, BarElement } from 'chart.js';
 import { useSession } from 'next-auth/react';
 import { useRouter, usePathname } from 'next/navigation';
 import { useData } from '../context/DataContext';
 import { formatLocalDate } from '../lib/dateUtils';
 import {
+  getNotificationSchedule,
+  getNotificationTime,
   isNotificationEnabled,
+  playNotificationSound,
   NOTIFICATION_PREFERENCES_CHANGED_EVENT,
-  notifyNative,
+  NOTIFICATION_TOAST_EVENT,
+  type NotificationToastMessage,
   type NotificationCategory,
 } from '../lib/notifications';
 import {
@@ -25,12 +31,26 @@ import {
 
 Chart.register(ArcElement, Tooltip, Legend, CategoryScale, LinearScale, PointElement, LineElement, Title, BarElement);
 
-type ReviewToast = {
-  id: string;
-  category: Extract<NotificationCategory, 'scheduledReviews' | 'overdueReviews'>;
-  title: string;
-  body: string;
-};
+type AppToast =
+  | { id: string; kind: 'achievement'; category: 'achievements'; achievement: AchievementProgress }
+  | { id: string; kind: 'cycleCompletion'; category: 'achievements'; title: string; body: string }
+  | { id: string; kind: 'review'; category: 'scheduledReviews' | 'overdueReviews'; title: string; body: string }
+  | { id: string; kind: 'category'; category: NotificationCategory; title: string; body: string };
+
+function toastPriority(toast: AppToast): number {
+  if (toast.kind === 'achievement') return 0;
+  if (toast.kind === 'cycleCompletion') return 1;
+  if (toast.kind === 'review' && toast.category === 'overdueReviews') return 2;
+  if (toast.kind === 'review' && toast.category === 'scheduledReviews') return 3;
+  return 4;
+}
+
+function enqueueToasts(queue: AppToast[], additions: AppToast[]): AppToast[] {
+  return [...queue, ...additions]
+    .map((toast, insertionOrder) => ({ toast, insertionOrder }))
+    .sort((a, b) => toastPriority(a.toast) - toastPriority(b.toast) || a.insertionOrder - b.insertionOrder)
+    .map(({ toast }) => toast);
+}
 
 export default function ClientLayoutWrapper({
   children,
@@ -41,105 +61,141 @@ export default function ClientLayoutWrapper({
   const router = useRouter();
   const pathname = usePathname();
   const { studyRecords, reviewRecords, selectedDataFile, loading } = useData();
-  const [achievementQueue, setAchievementQueue] = useState<AchievementProgress[]>([]);
-  const [reviewToastQueue, setReviewToastQueue] = useState<ReviewToast[]>([]);
+  const [toastQueue, setToastQueue] = useState<AppToast[]>([]);
   const [preferencesRevision, setPreferencesRevision] = useState(0);
+  const soundedToastIds = useRef(new Set<string>());
+  const activeToast = toastQueue[0];
 
   useEffect(() => {
     const handlePreferencesChanged = () => {
       setPreferencesRevision(revision => revision + 1);
-      if (!isNotificationEnabled('achievements')) setAchievementQueue([]);
-      setReviewToastQueue(queue => queue.filter(toast => isNotificationEnabled(toast.category)));
+      setToastQueue(queue => queue.filter(toast => isNotificationEnabled(toast.category)));
     };
     window.addEventListener(NOTIFICATION_PREFERENCES_CHANGED_EVENT, handlePreferencesChanged);
     return () => window.removeEventListener(NOTIFICATION_PREFERENCES_CHANGED_EVENT, handlePreferencesChanged);
   }, []);
 
   useEffect(() => {
-    const publicPaths = ['/login', '/register', '/auth/callback', '/auth/desktop-callback'];
+    const handleToastEvent = (event: Event) => {
+      const message = (event as CustomEvent<NotificationToastMessage>).detail;
+      if (!message || !isNotificationEnabled(message.category)) return;
 
-    if (status === 'unauthenticated' && !publicPaths.includes(pathname)) {
-      router.push('/login');
-    }
-    if (status === 'authenticated' && publicPaths.includes(pathname)) {
-      router.push('/dashboard');
-    }
+      const id = `${message.category}:${Date.now()}:${Math.random()}`;
+      if (message.variant === 'cycleCompletion') {
+        setToastQueue(previous => enqueueToasts(previous, [{
+          id,
+          kind: 'cycleCompletion',
+          category: 'achievements',
+          title: message.title,
+          body: message.body,
+        }]));
+      } else {
+        setToastQueue(previous => enqueueToasts(previous, [{
+          id,
+          kind: 'category',
+          category: message.category,
+          title: message.title,
+          body: message.body,
+        }]));
+      }
+    };
+    window.addEventListener(NOTIFICATION_TOAST_EVENT, handleToastEvent);
+    return () => window.removeEventListener(NOTIFICATION_TOAST_EVENT, handleToastEvent);
+  }, []);
+
+  useEffect(() => {
+    const publicPaths = ['/login', '/register', '/auth/callback', '/auth/desktop-callback'];
+    if (status === 'unauthenticated' && !publicPaths.includes(pathname)) router.push('/login');
+    if (status === 'authenticated' && publicPaths.includes(pathname)) router.push('/dashboard');
   }, [status, router, pathname]);
 
   useEffect(() => {
     if (status !== 'authenticated' || typeof window === 'undefined' || !selectedDataFile) return;
 
-    const today = formatLocalDate();
-    const pendingReviews = reviewRecords.filter(review => !review.completedDate && !review.ignored);
-    const scheduledCount = pendingReviews.filter(review => review.scheduledDate === today).length;
-    const overdueCount = pendingReviews.filter(review => review.scheduledDate < today).length;
-    const planKey = encodeURIComponent(selectedDataFile);
-    const pendingToasts: ReviewToast[] = [];
+    const checkScheduledReviewToasts = () => {
+      const today = formatLocalDate();
+      const currentTime = getNotificationTime(new Date());
+      const dueTimes = getNotificationSchedule().filter(time => time <= currentTime);
+      if (dueTimes.length === 0) return;
 
-    if (scheduledCount > 0 && isNotificationEnabled('scheduledReviews')) {
-      const key = `studyNotificationScheduledReviews:${planKey}:${today}`;
-      if (!window.localStorage.getItem(key)) {
-        const title = 'Revisões previstas';
-        const body = `${scheduledCount} revisão(ões) prevista(s) para hoje.`;
-        notifyNative('scheduledReviews', title, body);
-        pendingToasts.push({ id: key, category: 'scheduledReviews', title, body });
-        window.localStorage.setItem(key, '1');
-      }
-    }
+      const pendingReviews = reviewRecords.filter(review => !review.completedDate && !review.ignored);
+      const scheduledCount = pendingReviews.filter(review => review.scheduledDate === today).length;
+      const overdueCount = pendingReviews.filter(review => review.scheduledDate < today).length;
+      const planKey = encodeURIComponent(selectedDataFile);
+      const pendingToasts: AppToast[] = [];
 
-    if (overdueCount > 0 && isNotificationEnabled('overdueReviews')) {
-      const key = `studyNotificationOverdueReviews:${planKey}:${today}`;
-      if (!window.localStorage.getItem(key)) {
-        const title = 'Revisões atrasadas';
-        const body = `${overdueCount} revisão(ões) aguardando conclusão.`;
-        notifyNative('overdueReviews', title, body);
-        pendingToasts.push({ id: key, category: 'overdueReviews', title, body });
-        window.localStorage.setItem(key, '1');
-      }
-    }
+      const queueCategoryForDueTimes = (
+        category: Extract<NotificationCategory, 'scheduledReviews' | 'overdueReviews'>,
+        count: number,
+        title: string,
+        body: (time: string) => string,
+      ) => {
+        if (count === 0 || !isNotificationEnabled(category)) return;
 
-    if (pendingToasts.length > 0) {
-      setReviewToastQueue(previous => [...previous, ...pendingToasts]);
-    }
+        for (const time of dueTimes) {
+          const id = `studyToast:${category}:${planKey}:${today}:${time}`;
+          if (window.localStorage.getItem(id)) continue;
+          pendingToasts.push({ id, kind: 'review', category, title, body: body(time) });
+          window.localStorage.setItem(id, '1');
+        }
+      };
+
+      queueCategoryForDueTimes(
+        'scheduledReviews',
+        scheduledCount,
+        'Revisões previstas',
+        () => `${scheduledCount} revisão(ões) prevista(s) para hoje.`,
+      );
+      queueCategoryForDueTimes(
+        'overdueReviews',
+        overdueCount,
+        'Revisões atrasadas',
+        () => `${overdueCount} revisão(ões) aguardando conclusão.`,
+      );
+
+      if (pendingToasts.length > 0) setToastQueue(previous => enqueueToasts(previous, pendingToasts));
+    };
+
+    checkScheduledReviewToasts();
+    const interval = window.setInterval(checkScheduledReviewToasts, 15_000);
+    return () => window.clearInterval(interval);
   }, [status, reviewRecords, selectedDataFile, preferencesRevision]);
 
   useEffect(() => {
     if (status !== 'authenticated' || loading || typeof window === 'undefined') return;
-
     const progress = calculateAchievementProgress(studyRecords, reviewRecords);
     const result = mergeStoredAchievementUnlocks(progress);
     if (result.newlyUnlocked.length > 0 && isNotificationEnabled('achievements')) {
-      setAchievementQueue(previous => [...previous, ...result.newlyUnlocked]);
+      const newToasts: AppToast[] = result.newlyUnlocked.map(achievement => ({
+        id: `achievement:${achievement.definition.id}:${achievement.unlockedAt || Date.now()}`,
+        kind: 'achievement',
+        category: 'achievements',
+        achievement,
+      }));
+      setToastQueue(previous => enqueueToasts(previous, newToasts));
     }
   }, [status, loading, studyRecords, reviewRecords, preferencesRevision]);
 
   useEffect(() => {
-    if (achievementQueue.length === 0) return;
+    if (!activeToast) return;
 
-    const achievement = achievementQueue[0];
-    if (isNotificationEnabled('achievements')) {
-      playAchievementSound();
-      notifyNative(
-        'achievements',
-        `Conquista desbloqueada: ${achievement.definition.name}`,
-        achievement.definition.description,
-      );
+    if (!soundedToastIds.current.has(activeToast.id) && isNotificationEnabled(activeToast.category)) {
+      if (activeToast.kind === 'achievement') {
+        playAchievementSound();
+      } else if (activeToast.kind === 'review') {
+        playNotificationSound(activeToast.category);
+      } else if (activeToast.kind === 'category' && activeToast.category !== 'achievements') {
+        playNotificationSound(activeToast.category);
+      }
+      soundedToastIds.current.add(activeToast.id);
     }
 
+    const timeout = 12_000;
     const timer = window.setTimeout(() => {
-      setAchievementQueue(previous => previous.slice(1));
-    }, 6500);
-
+      setToastQueue(previous => previous.slice(1));
+    }, timeout);
     return () => window.clearTimeout(timer);
-  }, [achievementQueue, preferencesRevision]);
-
-  useEffect(() => {
-    if (reviewToastQueue.length === 0) return;
-    const timer = window.setTimeout(() => {
-      setReviewToastQueue(previous => previous.slice(1));
-    }, 7000);
-    return () => window.clearTimeout(timer);
-  }, [reviewToastQueue]);
+  }, [activeToast]);
 
   if (status === 'loading') {
     return (
@@ -150,24 +206,49 @@ export default function ClientLayoutWrapper({
   }
 
   if (status === 'authenticated' || ['/login', '/register', '/auth/callback', '/auth/desktop-callback'].includes(pathname)) {
-    const activeReviewToast = reviewToastQueue[0];
     return (
       <>
         {children}
         <FloatingStopwatchButton isVisible={pathname !== '/login'} />
         <AppVersionFooter />
-        {activeReviewToast && isNotificationEnabled(activeReviewToast.category) && (
-          <ReviewNotificationToast
-            category={activeReviewToast.category}
-            title={activeReviewToast.title}
-            body={activeReviewToast.body}
-            onClose={() => setReviewToastQueue(previous => previous.slice(1))}
+        {activeToast?.kind === 'achievement' && isNotificationEnabled('achievements') && (
+          <AchievementUnlockToast
+            achievement={activeToast.achievement}
+            onClose={() => setToastQueue(previous => previous.slice(1))}
+            onNavigate={() => { setToastQueue(previous => previous.slice(1)); router.push('/conquistas'); }}
           />
         )}
-        {achievementQueue[0] && isNotificationEnabled('achievements') && (
-          <AchievementUnlockToast
-            achievement={achievementQueue[0]}
-            onClose={() => setAchievementQueue(previous => previous.slice(1))}
+        {activeToast?.kind === 'cycleCompletion' && isNotificationEnabled('achievements') && (
+          <CycleCompletionToast
+            title={activeToast.title}
+            body={activeToast.body}
+            onClose={() => setToastQueue(previous => previous.slice(1))}
+            onNavigate={() => { setToastQueue(previous => previous.slice(1)); router.push('/planejamento'); }}
+          />
+        )}
+        {activeToast?.kind === 'review' && isNotificationEnabled(activeToast.category) && (
+          <ReviewNotificationToast
+            category={activeToast.category}
+            title={activeToast.title}
+            body={activeToast.body}
+            onClose={() => setToastQueue(previous => previous.slice(1))}
+            onNavigate={() => {
+              const tab = activeToast.category === 'overdueReviews' ? 'overdue' : 'scheduled';
+              setToastQueue(previous => previous.slice(1));
+              router.push(`/revisoes?tab=${tab}`);
+            }}
+          />
+        )}
+        {activeToast?.kind === 'category' && isNotificationEnabled(activeToast.category) && (
+          <CategoryNotificationToast
+            category={activeToast.category}
+            title={activeToast.title}
+            body={activeToast.body}
+            onClose={() => setToastQueue(previous => previous.slice(1))}
+            onNavigate={() => {
+              setToastQueue(previous => previous.slice(1));
+              router.push(activeToast.category === 'pomodoro' ? '/dashboard' : '/conquistas');
+            }}
           />
         )}
       </>

@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useData } from '../context/DataContext';
 import { FaHandSparkles } from 'react-icons/fa';
-import { notifyNative } from '../lib/notifications';
+import { showNotificationToast } from '../lib/notifications';
 
 interface StopwatchModalProps {
   isOpen: boolean;
@@ -86,7 +86,7 @@ const StopwatchModal: React.FC<StopwatchModalProps> = ({ isOpen, onClose, onSave
             setTime(0);
             if (!timerCompletionNotified.current && initialTimerTime > 0) {
               timerCompletionNotified.current = true;
-              notifyNative(
+              showNotificationToast(
                 'pomodoro',
                 'Pomodoro concluído',
                 selectedSubject

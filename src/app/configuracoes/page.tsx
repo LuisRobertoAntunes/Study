@@ -9,8 +9,6 @@ import {
   defaultNotificationSchedule,
   getNotificationPreferences,
   getNotificationSchedule,
-  notifyTestNative,
-  requestNotificationPermission,
   saveNotificationPreferences,
   saveNotificationSchedule,
   type NotificationCategory,
@@ -32,21 +30,14 @@ export default function ConfiguracoesPage() {
   const [notificationPreferences, setNotificationPreferences] = useState<NotificationPreferences>(defaultNotificationPreferences);
   const [notificationSchedule, setNotificationSchedule] = useState<NotificationSchedule>(defaultNotificationSchedule);
   const [newNotificationTime, setNewNotificationTime] = useState('09:00');
-  const [testMessage, setTestMessage] = useState('');
 
   useEffect(() => {
     setNotificationPreferences(getNotificationPreferences());
     setNotificationSchedule(getNotificationSchedule());
   }, []);
 
-  async function handleNotificationToggle(key: NotificationKey) {
+  function handleNotificationToggle(key: NotificationKey) {
     const nextValue = !notificationPreferences[key];
-    if (nextValue && typeof window === 'undefined') return;
-    if (nextValue && !('Notification' in window)) return;
-
-    const permission = nextValue ? await requestNotificationPermission() : 'granted';
-    if (nextValue && permission !== 'granted') return;
-
     const nextPreferences = { ...notificationPreferences, [key]: nextValue };
     setNotificationPreferences(nextPreferences);
     saveNotificationPreferences(nextPreferences);
@@ -65,20 +56,6 @@ export default function ConfiguracoesPage() {
     saveNotificationSchedule(nextSchedule);
   }
 
-  async function handleTestNotification() {
-    setTestMessage('');
-    const permission = await requestNotificationPermission();
-    if (permission !== 'granted') {
-      setTestMessage('Permissão de notificação não concedida.');
-      return;
-    }
-
-    setTestMessage(
-      notifyTestNative()
-        ? 'Notificação de teste enviada.'
-        : 'Não foi possível enviar a notificação neste navegador.',
-    );
-  }
 
   return (
     <section className="relative z-10 mx-auto max-w-5xl px-4 py-4 pb-16 md:px-0">
@@ -139,12 +116,6 @@ export default function ConfiguracoesPage() {
             </span>
           ))}
           {notificationSchedule.length === 0 && <span className="text-sm text-gray-500 dark:text-slate-400">Nenhum horário configurado.</span>}
-        </div>
-        <div className="mt-5 border-t border-gray-100 pt-4 dark:border-slate-700">
-          <button type="button" onClick={() => void handleTestNotification()} className="rounded-lg border border-gold-500 px-4 py-2 text-sm font-semibold text-gold-700 transition hover:bg-gold-50 dark:text-gold-300 dark:hover:bg-slate-700">
-            Testar notificação
-          </button>
-          {testMessage && <p className="mt-2 text-sm text-gray-600 dark:text-slate-300" role="status">{testMessage}</p>}
         </div>
       </div>
 

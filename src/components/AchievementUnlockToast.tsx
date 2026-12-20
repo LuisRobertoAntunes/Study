@@ -116,19 +116,27 @@ const categoryToastStyles = {
 interface AchievementUnlockToastProps {
   achievement: AchievementProgress;
   onClose: () => void;
+  onNavigate: () => void;
 }
 
-export default function AchievementUnlockToast({ achievement, onClose }: AchievementUnlockToastProps) {
+export default function AchievementUnlockToast({ achievement, onClose, onNavigate }: AchievementUnlockToastProps) {
   const Icon = icons[achievement.definition.icon];
   const categoryStyles = categoryToastStyles[achievement.definition.category];
 
   return (
-    <div className="fixed bottom-4 right-4 z-[70] w-[min(398px,calc(100vw-2rem))] animate-achievement-in" role="status" aria-live="polite">
+    <div
+      className="fixed bottom-4 right-4 z-[70] w-[min(398px,calc(100vw-2rem))] animate-achievement-in cursor-pointer"
+      role="button"
+      tabIndex={0}
+      aria-label="Abrir a aba de conquistas"
+      onClick={onNavigate}
+      onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') onNavigate(); }}
+    >
       <div className={`overflow-hidden rounded-lg border border-b-4 bg-[#171d25] text-white shadow-[0_4px_18px_rgba(0,0,0,0.35)] ${categoryStyles.frame}`}>
         <div className={`flex items-center gap-3 border-b border-white/10 bg-gradient-to-r px-3 py-1.5 ${categoryStyles.header}`}>
           <FaTrophy className={categoryStyles.accent} aria-hidden="true" />
           <span className={`text-[11px] font-bold uppercase tracking-[0.16em] ${categoryStyles.accent}`}>Conquista desbloqueada</span>
-          <button type="button" onClick={onClose} className="ml-auto text-base leading-none text-slate-400 hover:text-white" aria-label="Fechar conquista">×</button>
+          <button type="button" onClick={event => { event.stopPropagation(); onClose(); }} onKeyDown={event => event.stopPropagation()} className="ml-auto -my-1 -mr-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-2xl leading-none text-slate-400 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label="Fechar conquista">×</button>
         </div>
         <div className="flex items-center gap-3 px-4 py-3">
           <div className={`pixel-icon flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border-2 text-2xl ${categoryStyles.icon}`}>

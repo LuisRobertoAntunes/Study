@@ -32,7 +32,7 @@ import { useNotification } from './NotificationContext';
 import { addDaysToDateOnly, calendarDayNumber, formatLocalDate, parseLocalDate } from '../lib/dateUtils';
 import { calculateCycleProgressValues, filterCycleRecordsFromTimestamp } from '../lib/studyCycleProgress';
 import { getPagesPerHourMetrics } from '../lib/studyMetrics';
-import { isNotificationEnabled, notifyNative } from '../lib/notifications';
+import { isNotificationEnabled, showNotificationToast } from '../lib/notifications';
 import { ACHIEVEMENTS_INITIALIZED_KEY, ACHIEVEMENTS_STORAGE_KEY } from '../lib/achievements';
 
 // --- INTERFACES HIERÁRQUICAS ---
@@ -1373,13 +1373,13 @@ export const DataProvider = ({ children }: { children: ReactNode }) => {
       }
       setSessionProgressMap(fullSessionMap);
       if (isNotificationEnabled('achievements')) {
-        showNotification('Parabéns! Você concluiu um ciclo de estudos completo!', 'success');
+        showNotificationToast(
+          'achievements',
+          'Ciclo de estudos concluído',
+          'Parabéns! Você concluiu um ciclo de estudos completo.',
+          'cycleCompletion',
+        );
       }
-      notifyNative(
-        'achievements',
-        'Nova conquista',
-        'Parabéns! Você concluiu um ciclo de estudos completo.',
-      );
 
       // 2. Set timer to end animation and trigger final update
       const timer = setTimeout(() => {

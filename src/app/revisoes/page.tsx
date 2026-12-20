@@ -43,6 +43,10 @@ export default function Revisao() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingRecord, setEditingRecord] = useState<StudyRecord | null>(null);
   const [activeTab, setActiveTab] = useState<'scheduled' | 'overdue' | 'ignored' | 'completed'>('scheduled');
+  useEffect(() => {
+    const tab = new URLSearchParams(window.location.search).get('tab');
+    if (tab === 'scheduled' || tab === 'overdue') setActiveTab(tab);
+  }, []);
   const [activeCommentId, setActiveCommentId] = useState<string | null>(null);
   const [completingReviewId, setCompletingReviewId] = useState<string | null>(null);
   const [reviewToDeleteId, setReviewToDeleteId] = useState<string | null>(null);

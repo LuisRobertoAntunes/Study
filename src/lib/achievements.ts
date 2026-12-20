@@ -249,23 +249,6 @@ function contestNumber(value: number): string {
   return new Intl.NumberFormat('pt-BR').format(value);
 }
 
-function contestTarget(definition: AchievementDefinition): string {
-  if (definition.metric === 'studyMinutes') {
-    const hours = definition.target / 60;
-    return hours >= 1 && Number.isInteger(hours)
-      ? `${contestNumber(hours)} ${hours === 1 ? 'hora' : 'horas'}`
-      : `${contestNumber(definition.target)} minutos`;
-  }
-  if (definition.metric === 'pagesRead') return `${contestNumber(definition.target)} páginas`;
-  if (definition.metric === 'questionsAnswered') return `${contestNumber(definition.target)} questões`;
-  if (definition.metric === 'studySessions') return `${contestNumber(definition.target)} sessões`;
-  if (definition.metric === 'studyDays') return `${contestNumber(definition.target)} dias de estudo`;
-  if (definition.metric === 'studySubjects') return `${contestNumber(definition.target)} matérias`;
-  if (definition.metric === 'reviewCount') return `${contestNumber(definition.target)} revisões`;
-  if (definition.metric === 'streak') return `${contestNumber(definition.target)} dias seguidos`;
-  return contestNumber(definition.target);
-}
-
 const contestFlavors: Record<AchievementMetric, Array<{ title: string; description: string }>> = {
   studySessions: [
     { title: 'o edital foi encarado', description: 'O cronograma deixou de ser promessa e ganhou algumas horas de verdade.' },
@@ -345,15 +328,15 @@ function contestFlavor(definition: AchievementDefinition): { title: string; desc
 }
 
 function withContestHumor(definition: AchievementDefinition): AchievementDefinition {
-  const target = contestTarget(definition);
   const originalName = definition.name;
   const flavor = contestFlavor(definition);
+  const title = flavor.title.charAt(0).toLocaleUpperCase('pt-BR') + flavor.title.slice(1);
 
   switch (definition.metric) {
     case 'studySessions':
       return {
         ...definition,
-        name: definition.target === 1 ? 'O edital foi aberto — e agora?' : `${target}: ${flavor.title}`,
+        name: definition.target === 1 ? 'O edital foi aberto — e agora?' : title,
         description: definition.target === 1
           ? 'O importante é começar antes que o cronograma vire peça de decoração.'
           : flavor.description,
@@ -361,43 +344,43 @@ function withContestHumor(definition: AchievementDefinition): AchievementDefinit
     case 'studyMinutes':
       return {
         ...definition,
-        name: definition.target === 60 ? 'Uma hora líquida, zero arrependimentos' : `${target}: ${flavor.title}`,
+        name: definition.target === 60 ? 'Uma hora líquida, zero arrependimentos' : title,
         description: flavor.description,
       };
     case 'studyDays':
       return {
         ...definition,
-        name: definition.target === 3 ? 'Três dias sem abandonar o projeto' : `${target}: ${flavor.title}`,
+        name: definition.target === 3 ? 'Três dias sem abandonar o projeto' : title,
         description: flavor.description,
       };
     case 'streak':
       return {
         ...definition,
-        name: `${target}: ${flavor.title}`,
+        name: title,
         description: flavor.description,
       };
     case 'reviewCount':
       return {
         ...definition,
-        name: definition.target === 1 ? 'A revisão voltou para cobrar' : `${target}: ${flavor.title}`,
+        name: definition.target === 1 ? 'A revisão voltou para cobrar' : title,
         description: flavor.description,
       };
     case 'studySubjects':
       return {
         ...definition,
-        name: `${target}: ${flavor.title}`,
+        name: title,
         description: flavor.description,
       };
     case 'pagesRead':
       return {
         ...definition,
-        name: `${target}: ${flavor.title}`,
+        name: title,
         description: flavor.description,
       };
     case 'questionsAnswered':
       return {
         ...definition,
-        name: `${target}: ${flavor.title}`,
+        name: title,
         description: flavor.description,
       };
     default:
