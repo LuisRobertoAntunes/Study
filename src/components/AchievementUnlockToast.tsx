@@ -113,6 +113,36 @@ const categoryToastStyles = {
   },
 } as const;
 
+const numberFormat = new Intl.NumberFormat('pt-BR');
+
+function formatAchievementProgress(achievement: AchievementProgress): string {
+  const { metric, target } = achievement.definition;
+  const value = Math.min(achievement.progress, target);
+  const current = numberFormat.format(value);
+  const goal = numberFormat.format(target);
+
+  switch (metric) {
+    case 'studyMinutes': {
+      const formatTime = (minutes: number) => {
+        const hours = Math.floor(minutes / 60);
+        const remainingMinutes = minutes % 60;
+        if (hours === 0) return `${numberFormat.format(minutes)} min`;
+        if (remainingMinutes === 0) return `${numberFormat.format(hours)} h`;
+        return `${numberFormat.format(hours)} h ${numberFormat.format(remainingMinutes)} min`;
+      };
+      return `${formatTime(value)} / ${formatTime(target)} de estudo`;
+    }
+    case 'studySessions': return `${current}/${goal} sessões de estudo`;
+    case 'studyDays': return `${current}/${goal} dias de estudo`;
+    case 'streak': return `${current}/${goal} dias consecutivos`;
+    case 'studySubjects': return `${current}/${goal} matérias estudadas`;
+    case 'reviewCount': return `${current}/${goal} revisões concluídas`;
+    case 'reviewDays': return `${current}/${goal} dias com revisão concluída`;
+    case 'pagesRead': return `${current}/${goal} páginas lidas`;
+    case 'questionsAnswered': return `${current}/${goal} questões respondidas`;
+  }
+}
+
 interface AchievementUnlockToastProps {
   achievement: AchievementProgress;
   onClose: () => void;
@@ -146,7 +176,7 @@ export default function AchievementUnlockToast({ achievement, onClose, onNavigat
             <p className="truncate text-base font-bold text-white">{achievement.definition.name}</p>
             <p className="mt-0.5 text-xs leading-4 text-slate-300">{achievement.definition.description}</p>
             <span className={`mt-1.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${categoryStyles.badge}`}>
-              {categoryLabels[achievement.definition.category]} • {achievement.definition.target} {achievement.definition.metric === 'studyMinutes' ? 'min' : 'marco(s)'}
+              {categoryLabels[achievement.definition.category]} • {formatAchievementProgress(achievement)}
             </span>
           </div>
         </div>

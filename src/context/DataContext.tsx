@@ -854,6 +854,7 @@ interface DataContextType {
   generateStudyCycle: (settings: any) => boolean;
   resetStudyCycle: () => void;
   loading: boolean;
+  isPlanDataLoaded: boolean;
   sessionProgressMap: { [key: string]: number };
   setSessionProgressMap: React.Dispatch<React.SetStateAction<{ [key: string]: number }>>;
   completedCycles: number;
@@ -2248,7 +2249,7 @@ const clientData = {
       addSimuladoRecord, updateStudyRecord, deleteStudyRecord, updateReviewRecord, deleteReviewRecord,
       updateSimuladoRecord, deleteSimuladoRecord, applyFilters, studyCycle,
       setStudyCycle, generateStudyCycle, resetStudyCycle, handleConsistencyNav,
-      loading, sessionProgressMap, setSessionProgressMap, completedCycles,
+      loading, isPlanDataLoaded, sessionProgressMap, setSessionProgressMap, completedCycles,
       setCompletedCycles, currentProgressMinutes, setCurrentProgressMinutes,
       currentStudySession, setCurrentStudySession, isRegisterModalOpen,
       setIsRegisterModalOpen, isStopwatchModalOpen, setIsStopwatchModalOpen,

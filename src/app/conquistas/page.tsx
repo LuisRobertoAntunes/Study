@@ -144,6 +144,15 @@ const filters: AchievementFilter[] = ['todos', 'desbloqueadas', 'facil', 'media'
 const numberFormat = new Intl.NumberFormat('pt-BR');
 const difficultyOrder: Record<AchievementCategory, number> = { lendaria: 0, dificil: 1, media: 2, facil: 3 };
 
+function compareAchievementCategoryAndUnlockDate(a: AchievementProgress, b: AchievementProgress): number {
+  const categoryDifference = difficultyOrder[a.definition.category] - difficultyOrder[b.definition.category];
+  if (categoryDifference !== 0) return categoryDifference;
+
+  const aUnlockDate = a.unlockedAt || a.calculatedUnlockDate || '';
+  const bUnlockDate = b.unlockedAt || b.calculatedUnlockDate || '';
+  return bUnlockDate.localeCompare(aUnlockDate) || a.definition.name.localeCompare(b.definition.name, 'pt-BR');
+}
+
 function formatUnlockDate(date?: string): string {
   if (!date) return '';
   const [year, month, day] = date.split('-');
@@ -246,15 +255,15 @@ function AchievementCard({ achievement }: { achievement: AchievementProgress }) 
 }
 
 export default function ConquistasPage() {
-  const { studyRecords, reviewRecords, loading } = useData();
+  const { studyRecords, reviewRecords, loading, isPlanDataLoaded } = useData();
   const [achievements, setAchievements] = useState<AchievementProgress[]>([]);
   const [activeFilter, setActiveFilter] = useState<AchievementFilter>('todos');
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || !isPlanDataLoaded) return;
     const currentProgress = calculateAchievementProgress(studyRecords, reviewRecords);
     setAchievements(mergeStoredAchievementUnlocks(currentProgress).achievements);
-  }, [loading, studyRecords, reviewRecords]);
+  }, [loading, isPlanDataLoaded, studyRecords, reviewRecords]);
 
   const filteredAchievements = useMemo(
     () => {
@@ -273,7 +282,7 @@ export default function ConquistasPage() {
   const unlockedAchievements = useMemo(
     () => filteredAchievements
       .filter(achievement => achievement.unlocked)
-      .sort((a, b) => difficultyOrder[a.definition.category] - difficultyOrder[b.definition.category]),
+      .sort(compareAchievementCategoryAndUnlockDate),
     [filteredAchievements],
   );
   const unlockedCount = achievements.filter(achievement => achievement.unlocked).length;

@@ -60,7 +60,7 @@ export default function ClientLayoutWrapper({
   const { status } = useSession();
   const router = useRouter();
   const pathname = usePathname();
-  const { studyRecords, reviewRecords, selectedDataFile, loading } = useData();
+  const { studyRecords, reviewRecords, selectedDataFile, loading, isPlanDataLoaded } = useData();
   const [toastQueue, setToastQueue] = useState<AppToast[]>([]);
   const [preferencesRevision, setPreferencesRevision] = useState(0);
   const soundedToastIds = useRef(new Set<string>());
@@ -162,7 +162,7 @@ export default function ClientLayoutWrapper({
   }, [status, reviewRecords, selectedDataFile, preferencesRevision]);
 
   useEffect(() => {
-    if (status !== 'authenticated' || loading || typeof window === 'undefined') return;
+    if (status !== 'authenticated' || loading || !isPlanDataLoaded || !selectedDataFile || typeof window === 'undefined') return;
     const progress = calculateAchievementProgress(studyRecords, reviewRecords);
     const result = mergeStoredAchievementUnlocks(progress);
     if (result.newlyUnlocked.length > 0 && isNotificationEnabled('achievements')) {
@@ -174,7 +174,7 @@ export default function ClientLayoutWrapper({
       }));
       setToastQueue(previous => enqueueToasts(previous, newToasts));
     }
-  }, [status, loading, studyRecords, reviewRecords, preferencesRevision]);
+  }, [status, loading, isPlanDataLoaded, selectedDataFile, studyRecords, reviewRecords, preferencesRevision]);
 
   useEffect(() => {
     if (!activeToast) return;
