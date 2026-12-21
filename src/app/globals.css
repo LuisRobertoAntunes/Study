@@ -117,3 +117,40 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 .animate-legendary-icon {
   animation: legendary-icon 2.4s ease-in-out infinite;
 }
+
+
+/* Contraste dos cartões — exclusivamente no tema claro. */
+html:not(.dark) main.bg-gray-100,
+html:not(.dark) .fixed.inset-0.bg-gray-100,
+html:not(.dark) .min-h-screen.bg-gray-100 {
+  background-color: #e2e8f0;
+}
+
+html:not(.dark) .bg-white.rounded,
+html:not(.dark) .bg-white.rounded-md,
+html:not(.dark) .bg-white.rounded-lg,
+html:not(.dark) .bg-white.rounded-xl,
+html:not(.dark) .bg-white.rounded-2xl {
+  border-color: #cbd5e1;
+  box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.48), 0 1px 2px rgba(15, 23, 42, 0.06), 0 4px 12px rgba(15, 23, 42, 0.07);
+}
+
+
+/* Textos secundários nos cartões — apenas no tema claro. */
+html:not(.dark) .bg-white.rounded .text-gray-400,
+html:not(.dark) .bg-white.rounded-md .text-gray-400,
+html:not(.dark) .bg-white.rounded-lg .text-gray-400,
+html:not(.dark) .bg-white.rounded-xl .text-gray-400,
+html:not(.dark) .bg-white.rounded-2xl .text-gray-400,
+html:not(.dark) .bg-gray-50.rounded-lg .text-gray-400 {
+  color: #475569;
+}
+
+html:not(.dark) .bg-white.rounded .text-gray-500,
+html:not(.dark) .bg-white.rounded-md .text-gray-500,
+html:not(.dark) .bg-white.rounded-lg .text-gray-500,
+html:not(.dark) .bg-white.rounded-xl .text-gray-500,
+html:not(.dark) .bg-white.rounded-2xl .text-gray-500,
+html:not(.dark) .bg-gray-50.rounded-lg .text-gray-500 {
+  color: #4b5563;
+}
