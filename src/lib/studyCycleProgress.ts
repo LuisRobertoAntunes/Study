@@ -52,6 +52,39 @@ export interface CycleProgressValues {
   totalCycleDuration: number;
 }
 
+/** Timestamp de registro embutido nos IDs Date.now; também reconhece IDs sintéticos de conflito. */
+function getRegistrationTimestamp(record: CycleProgressRecord): number | null {
+  const match = String(record.id ?? '').match(/(?:^|:)(\d{13})-/);
+  return match ? Number(match[1]) : null;
+}
+
+/** Ordena por data e, quando todos os registros do dia têm timestamp confiável, por ordem de registro. */
+function sortCycleProgressRecords(records: CycleProgressRecord[]): CycleProgressRecord[] {
+  const groups = new Map<string, Array<{
+    record: CycleProgressRecord;
+    index: number;
+    timestamp: number | null;
+  }>>();
+
+  records.forEach((record, index) => {
+    const date = record.date || '';
+    const group = groups.get(date) ?? [];
+    group.push({ record, index, timestamp: getRegistrationTimestamp(record) });
+    groups.set(date, group);
+  });
+
+  return Array.from(groups.entries())
+    .sort(([dateA], [dateB]) => dateA.localeCompare(dateB))
+    .flatMap(([, group]) => {
+      const everyRecordHasTimestamp = group.every(item => item.timestamp !== null);
+      const orderedGroup = [...group].sort((a, b) => {
+        if (!everyRecordHasTimestamp) return a.index - b.index;
+        return (a.timestamp as number) - (b.timestamp as number) || a.index - b.index;
+      });
+      return orderedGroup.map(item => item.record);
+    });
+}
+
 /**
  * Calcula o progresso da configuração atual sem reavaliar ciclos concluídos
  * antes de uma edição. O baseline preserva a contagem histórica; registros
@@ -72,9 +105,7 @@ export function calculateCycleProgressValues(
   }
 
   const sessions = [...cycle];
-  const sortedRecords = records
-    .filter(record => record.countInPlanning)
-    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+  const sortedRecords = sortCycleProgressRecords(records.filter(record => record.countInPlanning));
   const totalCycleDuration = sessions.reduce((total, session) => total + session.duration, 0);
   const totalProgressMinutes = sortedRecords.reduce((total, record) => total + record.studyTime / 60000, 0);
 

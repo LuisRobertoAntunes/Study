@@ -63,8 +63,25 @@ try {
     { subjectId: 'law', studyTime: 60 * 60 * 1000, countInPlanning: true, date: '2026-11-25' },
   ], editedCycle, 3);
   assert.equal(partial.numCompletedCycles, 3, 'a edição não reduz a contagem anterior');
-  assert.equal(partial.newSessionProgressMap['new-subject'], 0, 'matéria sem estudos futuros começa pendente');
+  assert.equal(partial.newSessionProgressMap['new-subject'], 0, 'matéria sem estudo não deve herdar progresso de ciclos passados');
   assert.equal(partial.newSessionProgressMap['law-a'], 60, 'progresso futuro é atribuído à configuração editada');
+
+  const orderingCycle = [
+    { id: 'database-session', subjectId: 'database', duration: 120 },
+    { id: 'development-session', subjectId: 'development', duration: 120 },
+  ];
+  const orderedProgress = calculateCycleProgressValues([
+    { id: '1797000000000-database-history', subjectId: 'database', studyTime: 120 * 60000, countInPlanning: true, date: '2026-12-20' },
+    { id: '1797000000001-development-history', subjectId: 'development', studyTime: 105 * 60000, countInPlanning: true, date: '2026-12-20' },
+    { id: '1797874200670-later-database', subjectId: 'database', studyTime: 27 * 60000, countInPlanning: true, date: '2026-12-21' },
+    { id: '1797855778221-earlier-development', subjectId: 'development', studyTime: 34 * 60000, countInPlanning: true, date: '2026-12-21' },
+  ], orderingCycle);
+  assert.equal(orderedProgress.numCompletedCycles, 1, 'o total global continua determinando o ciclo concluído');
+  assert.equal(orderedProgress.progressInCurrentCycle, 46, 'o total restante do ciclo não muda com a ordenação');
+  assert.equal(orderedProgress.newSessionProgressMap['development-session'], 19,
+    'o excedente de Desenvolvimento é atribuído antes do registro posterior de Banco de Dados');
+  assert.equal(orderedProgress.newSessionProgressMap['database-session'], 27,
+    'o registro posterior de Banco de Dados fica integralmente no ciclo atual');
 
   const noCycle = calculateCycleProgressValues([], null, 3);
   assert.equal(noCycle.numCompletedCycles, 3, 'ausência de ciclo ativo não apaga a contagem arquivada');
